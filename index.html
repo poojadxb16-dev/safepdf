@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SafePDF – free, private PDF tools</title>
+  <meta name="description" content="Free, private PDF tools that run entirely in your browser: view, merge, split, photos to PDF, highlight, comment, fill forms and sign. Your files never leave your device.">
+  <meta name="author" content="Pooja Romley">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SafePDF – free, private PDF tools">
+  <meta property="og:description" content="View, merge, split, fill, highlight and sign PDFs right in your browser. No uploads, no sign-up. Your files never leave your device.">
+  <meta name="twitter:card" content="summary">
+  <meta name="referrer" content="no-referrer">
+  <!--
+    Privacy guard: this Content-Security-Policy tells the browser to block
+    any network request made by page scripts (connect-src), any form posting
+    (form-action) and any third-party code. Files physically cannot be sent anywhere.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand" aria-label="SafePDF home">
+      <img src="icon.svg" alt="" width="32" height="32">
+      <span>SafePDF</span>
+    </a>
+    <div class="privacy-pill" title="SafePDF works entirely inside your browser. Nothing is uploaded.">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></svg>
+      <span>Your files never leave your device.</span>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ============ HOME ============ -->
+    <section class="view" data-view="home">
+      <div class="hero">
+        <h1>Simple PDF tools.<br><span class="accent">Totally private.</span></h1>
+        <p>Everything happens right here in your browser. No uploads, no sign-up, no cost.</p>
+        <label class="dropzone home-drop" id="home-drop">
+          <input type="file" id="home-file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png" multiple hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13v6H5v-6H3v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2Zm-6-.8 2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V3h2v9.2Z"/></svg>
+          <strong>Drop a PDF or photos here</strong>
+          <span>or <u>choose a file</u>. One PDF opens the viewer, several go to Merge, photos go to Photos&nbsp;to&nbsp;PDF.</span>
+        </label>
+      </div>
+
+      <h2 class="section-title">What would you like to do?</h2>
+      <div class="cards">
+        <a class="card" href="#/view" style="--c:#4f46e5">
+          <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.1 1.5 12c1.2 2.9 5 7 10.5 7s9.3-4.1 10.5-7C21.3 9.1 17.5 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg></div>
+          <h3>View PDF</h3>
+          <p>Open, zoom and flip through pages with thumbnails.</p>
+        </a>
+        <a class="card" href="#/merge" style="--c:#0d9488">
+          <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M4 3h9v4H4V3Zm0 6h9v4H4V9Zm0 6h9v6H4v-6Zm11 3 3 3 3-3h-2V8a3 3 0 0 0-3-3h-1v2h1a1 1 0 0 1 1 1v10h-2Z"/></svg></div>
+          <h3>Merge PDFs</h3>
+          <p>Combine several PDFs into one, in the order you choose.</p>
+        </a>
+        <a class="card" href="#/split" style="--c:#7c3aed">
+          <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M9.6 8.6A3.5 3.5 0 1 0 8 9.9L10 12l-2 2.1A3.5 3.5 0 1 0 9.6 15.4L12 13l7 7h3v-1L9.6 8.6ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm0 11a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM19 4l-6 6 2 2 7-7V4h-3Z"/></svg></div>
+          <h3>Split &amp; Extract</h3>
+          <p>Split a PDF or pull out just the pages you need.</p>
+        </a>
+        <a class="card" href="#/photos" style="--c:#16a34a">
+          <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5ZM8 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg></div>
+          <h3>Photos to PDF</h3>
+          <p>Turn JPG and PNG images into a single PDF.</p>
+        </a>
+        <a class="card" href="#/edit?tool=highlight" style="--c:#d97706">
+          <div class="card-icon"><svg viewBox="0 0 24 24"><path d="m15.2 3.6 5.2 5.2-9.9 9.9H5.3v-5.2l9.9-9.9ZM3 21h18v-2H3v2Z"/></svg></div>
+          <h3>Highlight &amp; Comment</h3>
+          <p>Highlight text, add sticky notes and type text anywhere.</p>
+        </a>
+        <a class="card" href="#/edit?tool=fill" style="--c:#2563eb">
+          <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M5 4h14v3h-2V6h-4v12h2v2H9v-2h2V6H7v1H5V4Z"/></svg></div>
+          <h3>Fill Forms</h3>
+          <p>Fill in the form fields of a PDF form.</p>
+        </a>
+        <a class="card" href="#/edit?tool=sign" style="--c:#db2777">
+          <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M3 17c3-6 5-9 6.5-9 2 0-1 7 1 7 1.5 0 2.5-3 4-3s1 3 2.5 3c.8 0 1.6-.6 2.5-1.5l1.3 1.4C19.6 16.1 18.5 17 17 17c-2 0-2-2.4-2.6-2.4-.7 0-1.6 2.9-4 2.9-3 0-.8-6.4-1-6.4C8.7 11 7 14 4.8 18L3 17Zm0 3h18v1.5H3V20Z"/></svg></div>
+          <h3>Sign</h3>
+          <p>Draw, type or upload your signature.</p>
+        </a>
+      </div>
+
+      <div class="promise">
+        <h2>The SafePDF promise</h2>
+        <ul>
+          <li><b>No uploads.</b> Your PDFs are opened and edited by your own browser, never sent to a server.</li>
+          <li><b>No storage.</b> Close the tab and everything is gone. We keep nothing.</li>
+          <li><b>No tracking.</b> No accounts, no ads, no analytics.</li>
+          <li><b>Works offline.</b> Once the page has loaded you can even disconnect from the internet.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ VIEWER ============ -->
+    <section class="view tool" data-view="view" hidden>
+      <div class="tool-empty" id="viewer-empty">
+        <h1>View a PDF</h1>
+        <label class="dropzone" id="viewer-drop">
+          <input type="file" id="viewer-file" accept="application/pdf,.pdf" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13v6H5v-6H3v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2Zm-6-.8 2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V3h2v9.2Z"/></svg>
+          <strong>Drop a PDF here</strong>
+          <span>or <u>choose a file</u></span>
+        </label>
+      </div>
+
+      <div class="viewer" id="viewer" hidden>
+        <div class="toolbar" role="toolbar" aria-label="Viewer controls">
+          <div class="tb-group">
+            <button class="icon-btn" id="v-thumbs-toggle" title="Show/hide page thumbnails" aria-label="Toggle thumbnails">
+              <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 0h8v8h-8v-8Z"/></svg>
+            </button>
+            <span class="file-name" id="v-filename"></span>
+          </div>
+          <div class="tb-group">
+            <button class="icon-btn" id="v-prev" title="Previous page" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12l4.6-4.6Z"/></svg></button>
+            <span class="page-ind"><input type="number" id="v-page" min="1" value="1" aria-label="Page number"> / <span id="v-pages">1</span></span>
+            <button class="icon-btn" id="v-next" title="Next page" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6-4.6 4.6Z"/></svg></button>
+          </div>
+          <div class="tb-group">
+            <button class="icon-btn" id="v-zoom-out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg></button>
+            <button class="zoom-label" id="v-zoom-label" title="Fit to width">100%</button>
+            <button class="icon-btn" id="v-zoom-in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+          </div>
+          <div class="tb-group">
+            <label class="btn ghost" title="Open another PDF">
+              <input type="file" id="v-open" accept="application/pdf,.pdf" hidden>Open
+            </label>
+            <button class="btn primary" id="v-download">
+              <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm14-9h-4V3H9v8H5l7 7 7-7Z"/></svg><span>Download</span>
+            </button>
+          </div>
+        </div>
+        <div class="viewer-body">
+          <aside class="thumbs" id="v-thumbs" aria-label="Page thumbnails"></aside>
+          <div class="pages" id="v-pages-container" tabindex="0"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MERGE ============ -->
+    <section class="view tool" data-view="merge" hidden>
+      <div class="tool-wrap">
+        <h1>Merge PDFs</h1>
+        <p class="lead">Add two or more PDFs, put them in order, then download one combined file.</p>
+        <label class="dropzone" id="merge-drop">
+          <input type="file" id="merge-file" accept="application/pdf,.pdf" multiple hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+          <strong>Add PDFs</strong>
+          <span>Drop files here or <u>choose files</u></span>
+        </label>
+
+        <ol class="merge-list" id="merge-list" aria-label="Files to merge"></ol>
+
+        <div class="merge-actions" id="merge-actions" hidden>
+          <div class="merge-summary" id="merge-summary"></div>
+          <div class="merge-buttons">
+            <button class="btn ghost" id="merge-clear">Clear all</button>
+            <button class="btn primary big" id="merge-go">
+              <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm14-9h-4V3H9v8H5l7 7 7-7Z"/></svg><span>Merge &amp; download</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ANNOTATE & SIGN ============ -->
+    <section class="view tool" data-view="edit" hidden>
+      <div class="tool-empty" id="ed-empty">
+        <h1 id="ed-empty-title">Annotate &amp; Sign</h1>
+        <p class="lead">Fill in forms, highlight text, add notes and text, and sign — then download your PDF.</p>
+        <label class="dropzone" id="ed-drop">
+          <input type="file" id="ed-file" accept="application/pdf,.pdf" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13v6H5v-6H3v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2Zm-6-.8 2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V3h2v9.2Z"/></svg>
+          <strong>Drop a PDF here</strong>
+          <span>or <u>choose a file</u></span>
+        </label>
+      </div>
+
+      <div class="viewer editor" id="editor" hidden>
+        <div class="toolbar" role="toolbar" aria-label="Editing tools">
+          <div class="tb-group tools" id="ed-tools">
+            <button class="tool-btn active" data-tool="select" title="Select, move and edit (Esc)">
+              <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.4L16 19l-2.4 1.2-3.3-6.6L5 18V3Z"/></svg><span>Select</span>
+            </button>
+            <button class="tool-btn" data-tool="highlight" title="Highlight: select text, or drag a box">
+              <svg viewBox="0 0 24 24"><path d="m15.2 3.6 5.2 5.2-8.5 8.5H6.7v-5.2l8.5-8.5ZM3 21h18v-2.5H3V21Z"/></svg><span>Highlight</span>
+            </button>
+            <button class="tool-btn" data-tool="note" title="Note: click where the comment should go">
+              <svg viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8l-4 4V4a1 1 0 0 1 1-1Zm3 5v2h10V8H7Zm0 4v2h7v-2H7Z"/></svg><span>Note</span>
+            </button>
+            <button class="tool-btn" data-tool="text" title="Text: click anywhere to type">
+              <svg viewBox="0 0 24 24"><path d="M5 4h14v3h-2V6h-4v12h2v2H9v-2h2V6H7v1H5V4Z"/></svg><span>Text</span>
+            </button>
+            <button class="tool-btn" data-tool="sign" title="Add your signature">
+              <svg viewBox="0 0 24 24"><path d="M3 17c3-6 5-9 6.5-9 2 0-1 7 1 7 1.5 0 2.5-3 4-3s1 3 2.5 3c.8 0 1.6-.6 2.5-1.5l1.3 1.4C19.6 16.1 18.5 17 17 17c-2 0-2-2.4-2.6-2.4-.7 0-1.6 2.9-4 2.9-3 0-.8-6.4-1-6.4C8.7 11 7 14 4.8 18L3 17Zm0 3h18v1.5H3V20Z"/></svg><span>Sign</span>
+            </button>
+          </div>
+          <div class="tb-group">
+            <button class="icon-btn" id="ed-zoom-out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg></button>
+            <button class="zoom-label" id="ed-zoom-label" title="Fit to width">100%</button>
+            <button class="icon-btn" id="ed-zoom-in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+          </div>
+          <div class="tb-group">
+            <button class="icon-btn" id="ed-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.6 0-5 1-6.9 2.6L2 7v9h9l-3.6-3.6A8 8 0 0 1 20.1 16l2.4-.8A10.5 10.5 0 0 0 12.5 8Z"/></svg></button>
+            <label class="btn ghost" title="Open another PDF">
+              <input type="file" id="ed-open" accept="application/pdf,.pdf" hidden>Open
+            </label>
+            <button class="btn primary" id="ed-download">
+              <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm14-9h-4V3H9v8H5l7 7 7-7Z"/></svg><span>Download</span>
+            </button>
+          </div>
+        </div>
+        <div class="propbar" id="ed-props">
+          <span class="prop-hint" id="ed-hint">Click a highlight, note, text or signature to select it.</span>
+          <div class="prop-group" id="ed-colors" hidden aria-label="Colour"></div>
+          <label class="prop-group" id="ed-size-wrap" hidden>Size
+            <select id="ed-size">
+              <option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="14" selected>14</option>
+              <option value="18">18</option><option value="24">24</option><option value="32">32</option><option value="48">48</option>
+            </select>
+          </label>
+          <label class="prop-group lock" id="ed-lock-wrap" hidden title="Turns the answers into normal page content so they can't be changed">
+            <input type="checkbox" id="ed-lock"> Lock answers on download
+          </label>
+          <button class="btn ghost small danger" id="ed-delete" hidden>
+            <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7Zm3-4h6l1 2h4v2H4V5h4l1-2Z"/></svg>Delete
+          </button>
+        </div>
+        <div class="viewer-body">
+          <div class="pages ed-pages" id="ed-pages" tabindex="0"></div>
+        </div>
+      </div>
+
+      <dialog class="sig-dialog" id="sig-dialog" aria-labelledby="sig-title">
+        <form method="dialog" class="sig-inner" id="sig-form">
+          <div class="sig-head">
+            <h2 id="sig-title">Add your signature</h2>
+            <button class="icon-btn" value="cancel" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4Z"/></svg></button>
+          </div>
+          <div class="sig-saved" id="sig-saved" hidden>
+            <span>Use again:</span>
+            <div class="sig-saved-list" id="sig-saved-list"></div>
+          </div>
+          <div class="seg" role="tablist">
+            <button type="button" data-sig="draw" class="active">Draw</button>
+            <button type="button" data-sig="type">Type</button>
+            <button type="button" data-sig="upload">Upload</button>
+          </div>
+          <div class="sig-pane" data-pane="draw">
+            <div class="sig-canvas-wrap"><canvas id="sig-canvas"></canvas><span class="sig-line">Sign above the line</span></div>
+            <div class="sig-row">
+              <div class="pen-colors" id="sig-pen">
+                <button type="button" class="swatch active" data-color="#111827" style="--sw:#111827" aria-label="Black ink"></button>
+                <button type="button" class="swatch" data-color="#1d4ed8" style="--sw:#1d4ed8" aria-label="Blue ink"></button>
+              </div>
+              <button type="button" class="btn ghost small" id="sig-clear">Clear</button>
+            </div>
+          </div>
+          <div class="sig-pane" data-pane="type" hidden>
+            <label class="field"><span>Your name</span><input type="text" id="sig-name" placeholder="Type your name" autocomplete="name"></label>
+            <div class="sig-fonts" id="sig-fonts"></div>
+          </div>
+          <div class="sig-pane" data-pane="upload" hidden>
+            <label class="dropzone small" id="sig-upload-drop">
+              <input type="file" id="sig-upload" accept="image/png,image/jpeg,image/webp" hidden>
+              <strong>Choose a picture of your signature</strong>
+              <span>Sign on white paper and take a photo</span>
+            </label>
+            <label class="check"><input type="checkbox" id="sig-whiten" checked> Remove white background</label>
+            <div class="sig-preview" id="sig-upload-preview" hidden></div>
+          </div>
+          <p class="hint">Signatures are kept only until you close this tab.</p>
+          <div class="sig-foot">
+            <button class="btn ghost" value="cancel">Cancel</button>
+            <button class="btn primary" id="sig-use" value="use" disabled>Add to page</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+
+    <!-- ============ SPLIT & EXTRACT ============ -->
+    <section class="view tool" data-view="split" hidden>
+      <div class="tool-wrap wide">
+        <h1>Split &amp; Extract</h1>
+        <p class="lead">Pull out just the pages you need, or split a PDF into several smaller files.</p>
+        <label class="dropzone" id="split-drop">
+          <input type="file" id="split-file" accept="application/pdf,.pdf" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13v6H5v-6H3v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2Zm-6-.8 2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V3h2v9.2Z"/></svg>
+          <strong>Choose a PDF</strong>
+          <span>Drop it here or <u>choose a file</u></span>
+        </label>
+
+        <div id="split-work" hidden>
+          <div class="file-bar">
+            <div class="file-bar-info"><strong id="split-name"></strong><span id="split-meta"></span></div>
+            <label class="btn ghost">Change file<input type="file" id="split-change" accept="application/pdf,.pdf" hidden></label>
+          </div>
+
+          <div class="seg" role="tablist" aria-label="What to do">
+            <button type="button" role="tab" data-mode="extract" class="active" aria-selected="true">Extract pages</button>
+            <button type="button" role="tab" data-mode="split" aria-selected="false">Split into files</button>
+          </div>
+
+          <div class="panel" id="split-extract-panel">
+            <label class="field">
+              <span>Pages to keep</span>
+              <input type="text" id="split-pages" placeholder="e.g. 1-3, 7, 10" inputmode="numeric" autocomplete="off">
+            </label>
+            <div class="panel-buttons">
+              <button type="button" class="btn ghost" id="split-all">Select all</button>
+              <button type="button" class="btn ghost" id="split-none">Clear</button>
+            </div>
+            <p class="hint">Tap pages below to pick them, or type page numbers above.</p>
+          </div>
+
+          <div class="panel" id="split-split-panel" hidden>
+            <div class="radio-list">
+              <label class="radio"><input type="radio" name="split-how" value="each" checked> <span>Every page as its own PDF</span></label>
+              <label class="radio"><input type="radio" name="split-how" value="every"> <span>Every <input type="number" id="split-every" min="1" value="2" aria-label="Pages per file"> pages</span></label>
+              <label class="radio"><input type="radio" name="split-how" value="ranges"> <span>Custom ranges <input type="text" id="split-ranges" placeholder="e.g. 1-3, 4-8, 9" autocomplete="off" aria-label="Custom ranges"></span></label>
+            </div>
+            <p class="hint">Several files are bundled into one .zip download.</p>
+          </div>
+
+          <div class="page-grid" id="split-grid" aria-label="Pages"></div>
+
+          <div class="sticky-actions">
+            <span id="split-summary"></span>
+            <button class="btn primary big" id="split-go">
+              <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm14-9h-4V3H9v8H5l7 7 7-7Z"/></svg><span id="split-go-label">Download</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PHOTOS TO PDF ============ -->
+    <section class="view tool" data-view="photos" hidden>
+      <div class="tool-wrap wide">
+        <h1>Photos to PDF</h1>
+        <p class="lead">Turn JPG and PNG images into one PDF. Each photo becomes a page.</p>
+        <label class="dropzone" id="photos-drop">
+          <input type="file" id="photos-file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png" multiple hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>
+          <strong>Add photos</strong>
+          <span>Drop images here or <u>choose files</u></span>
+        </label>
+
+        <div id="photos-work" hidden>
+          <div class="options">
+            <label class="field"><span>Page size</span>
+              <select id="ph-size">
+                <option value="fit">Fit to photo</option>
+                <option value="a4">A4</option>
+                <option value="letter">US Letter</option>
+              </select>
+            </label>
+            <label class="field"><span>Orientation</span>
+              <select id="ph-orient">
+                <option value="auto">Automatic</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </label>
+            <label class="field"><span>Margin</span>
+              <select id="ph-margin">
+                <option value="0">None</option>
+                <option value="20" selected>Small</option>
+                <option value="50">Large</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint">Drag photos to change the order (or use the arrows). The rotate button turns a photo sideways.</p>
+
+          <ol class="photo-grid" id="photos-grid" aria-label="Photos"></ol>
+
+          <div class="sticky-actions">
+            <span id="photos-summary"></span>
+            <div class="merge-buttons">
+              <button class="btn ghost" id="photos-clear">Clear all</button>
+              <button class="btn primary big" id="photos-go">
+                <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm14-9h-4V3H9v8H5l7 7 7-7Z"/></svg><span>Create PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>SafePDF is free and open source · Made by <b>Pooja Romley</b></p>
+    <p class="muted">Powered by <a href="https://mozilla.github.io/pdf.js/" rel="noopener">pdf.js</a> and <a href="https://pdf-lib.js.org/" rel="noopener">pdf-lib</a>.</p>
+  </footer>
+
+  <div class="drop-overlay" id="drop-overlay" hidden><div>Drop to open</div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="busy" id="busy" hidden><div class="spinner"></div><span id="busy-text">Working…</span></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
