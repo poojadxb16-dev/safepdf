@@ -22,7 +22,7 @@ export function init() {
     go: $('#merge-go'),
   };
   const input = $('#merge-file');
-  input.addEventListener('change', () => { addFiles([...input.files]); input.value = ''; });
+  input.addEventListener('change', () => { addFiles([...input.files]); });
   makeDropTarget($('#merge-drop'), addFiles);
   $('#merge-clear').addEventListener('click', () => { items.length = 0; render(); });
   el.go.addEventListener('click', mergeAndDownload);

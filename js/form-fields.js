@@ -4,6 +4,7 @@
 import {
   PDFTextField, PDFCheckBox, PDFRadioGroup, PDFDropdown, PDFOptionList, PDFName, PDFBool,
 } from '../vendor/pdf-lib.esm.min.js';
+import { dateFormatFor, makeDateButton } from './date-fields.js';
 
 // name → { kind: 'text'|'checkbox'|'radio'|'choice', value, changed, els: [] }
 const fields = new Map();
@@ -36,6 +37,17 @@ export async function buildLayer(p) {
     el.style.height = pct(box.h, p.h);
     if (w.alternativeText) el.title = w.alternativeText;
     p.formEl.append(el);
+
+    // Date fields get a calendar button (typing still works).
+    const fmt = await dateFormatFor(w, p);
+    if (fmt) {
+      el.classList.add('has-date');
+      el.placeholder = fmt.toUpperCase();
+      const btn = makeDateButton(el, fmt, (v) => setValue(w.fieldName, v, el));
+      btn.style.left = pct(box.x + box.w, p.w);
+      btn.style.top = pct(box.y + box.h / 2, p.h);
+      p.formEl.append(btn);
+    }
   }
 }
 

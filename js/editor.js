@@ -1,13 +1,15 @@
 // SafePDF — Annotate & Sign editor.
 // Highlights, sticky notes, text boxes and signatures are kept as simple objects
 // (in PDF points, top-left origin) and only written into the PDF on download.
-import { $, pdfjsLib, readFile, isPdf, openPdf, toast, busy, friendlyError, makeDropTarget } from './util.js';
+import {
+  $, pdfjsLib, readFile, isPdf, openPdf, toast, busy, friendlyError, showOpenError, makeDropTarget,
+  keepInMemory, IS_PHONE, MAX_CANVAS_PIXELS, pixelRatio, freeCanvases,
+} from './util.js';
 import * as signature from './signature.js';
 import * as formFields from './form-fields.js';
 import { exportPdf } from './editor-export.js';
 
 const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
-const MAX_CANVAS_PIXELS = 16_000_000;
 const HIGHLIGHT_COLORS = ['#fde047', '#86efac', '#f9a8d4', '#93c5fd', '#fdba74'];
 const TEXT_COLORS = ['#111827', '#1d4ed8', '#dc2626', '#15803d'];
 const NOTE_COLORS = ['#facc15', '#fb923c', '#60a5fa', '#4ade80'];
@@ -47,7 +49,7 @@ export function init() {
   };
   for (const id of ['#ed-file', '#ed-open']) {
     const input = $(id);
-    input.addEventListener('change', () => { if (input.files[0]) openFile(input.files[0]); input.value = ''; });
+    input.addEventListener('change', () => { if (input.files[0]) openFile(input.files[0]); });
   }
   makeDropTarget($('#ed-drop'), (files) => {
     const pdf = files.find(isPdf);
@@ -89,7 +91,7 @@ export function init() {
 
   document.addEventListener('selectionchange', keepSelectionOnLine);
 
-  pageObserver = new IntersectionObserver(onPagesIntersect, { root: el.pagesBox, rootMargin: '600px 0px' });
+  pageObserver = new IntersectionObserver(onPagesIntersect, { root: el.pagesBox, rootMargin: IS_PHONE ? '300px 0px' : '600px 0px' });
   signature.init({ onUse: placeSignature });
 }
 
@@ -120,14 +122,14 @@ function applyPendingTool() {
   } else if (t) setTool(t);
 }
 
-export async function openFile(file) {
+export async function openFile(file, { tool } = {}) {
   if (state.dirty && !confirm('Open a different PDF? Your changes to the current one will be lost.')) return;
   busy(true, 'Opening PDF…');
   try {
-    const bytes = await readFile(file);
-    const doc = await openPdf(bytes);
+    [file] = await keepInMemory([file]); // re-read from memory on download instead of holding extra copies
+    const doc = await openPdf(await readFile(file), { keepCopy: false });
     await closeDocument();
-    Object.assign(state, { doc, bytes, name: file.name || 'document.pdf', anns: [], undo: [], selected: null, dirty: false });
+    Object.assign(state, { doc, file, name: file.name || 'document.pdf', anns: [], undo: [], selected: null, dirty: false });
     formFields.reset(() => { state.dirty = true; });
     await buildPages();
     await Promise.all(state.pages.map((p) => formFields.buildLayer(p).catch((e) => console.warn(e))));
@@ -141,10 +143,12 @@ export async function openFile(file) {
     el.pagesBox.scrollTop = 0;
     updateUndo();
     setTool('select');
+    // A tool picked in the home screen pop-up (e.g. "sign") is applied only now that this PDF is open.
+    if (tool) state.pendingTool = tool;
     applyPendingTool();
   } catch (err) {
     console.error(err);
-    toast(friendlyError(err, `"${file.name}"`), { error: true, ms: 5000 });
+    showOpenError(err, file);
   } finally {
     busy(false);
   }
@@ -155,6 +159,7 @@ async function closeDocument() {
   visible.clear();
   for (const p of state.pages) { p.task?.cancel(); p.textLayer?.cancel?.(); }
   state.pages = [];
+  freeCanvases(el.pagesBox);
   el.pagesBox.replaceChildren();
   if (state.doc) await state.doc.destroy();
   state.doc = null;
@@ -231,7 +236,7 @@ async function renderPage(p) {
   if (p.renderedScale === scale || p.renderingScale === scale) return;
   p.task?.cancel();
   p.renderingScale = scale;
-  let dpr = window.devicePixelRatio || 1;
+  let dpr = pixelRatio();
   const px = p.w * scale * dpr * p.h * scale * dpr;
   if (px > MAX_CANVAS_PIXELS) dpr *= Math.sqrt(MAX_CANVAS_PIXELS / px);
   const viewport = p.pdfPage.getViewport({ scale: scale * dpr });
@@ -243,7 +248,8 @@ async function renderPage(p) {
   p.task = task;
   try {
     await task.promise;
-    if (state.scale !== scale || !visible.has(p)) return;
+    if (state.scale !== scale || !visible.has(p)) { canvas.width = canvas.height = 0; return; }
+    freeCanvases(p.canvasHolder);
     p.canvasHolder.replaceChildren(canvas);
     p.renderedScale = scale;
     await renderTextLayer(p);
@@ -271,6 +277,7 @@ function releasePage(p) {
   p.task = null;
   p.renderingScale = null;
   if (p.renderedScale !== null) {
+    freeCanvases(p.canvasHolder);
     p.canvasHolder.replaceChildren();
     p.renderedScale = null;
   }
@@ -866,7 +873,7 @@ async function download() {
   closeNotes();
   busy(true, 'Saving your PDF…');
   try {
-    const note = await exportPdf({ bytes: state.bytes, name: state.name, pages: state.pages, anns: state.anns, lockForm: el.lock.checked });
+    const note = await exportPdf({ bytes: new Uint8Array(await state.file.arrayBuffer()), name: state.name, pages: state.pages, anns: state.anns, lockForm: el.lock.checked });
     if (note === 'notLocked') { state.dirty = false; toast("Downloaded. The form couldn't be locked because of special characters, so it stays fillable.", { ms: 7000 }); return; }
     state.dirty = false;
     toast('Done! Your PDF has been downloaded.');

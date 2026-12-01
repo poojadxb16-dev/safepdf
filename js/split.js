@@ -1,8 +1,8 @@
 // SafePDF — Split & Extract. Pages are copied with pdf-lib in memory; nothing is uploaded.
 import { PDFDocument } from '../vendor/pdf-lib.esm.min.js';
 import {
-  $, readFile, isPdf, openPdf, downloadBytes, toast, busy, friendlyError, makeDropTarget,
-  formatBytes, plural, parseRanges, formatRanges, baseName,
+  $, readFile, isPdf, openPdf, downloadBytes, toast, busy, friendlyError, showOpenError, makeDropTarget,
+  formatBytes, plural, parseRanges, formatRanges, baseName, freeCanvases,
 } from './util.js';
 import { createZip } from './zip.js';
 
@@ -40,7 +40,7 @@ export function init() {
 
   for (const id of ['#split-file', '#split-change']) {
     const input = $(id);
-    input.addEventListener('change', () => { if (input.files[0]) openFile(input.files[0]); input.value = ''; });
+    input.addEventListener('change', () => { if (input.files[0]) openFile(input.files[0]); });
   }
   makeDropTarget(el.drop, (files) => {
     const pdf = files.find(isPdf);
@@ -91,7 +91,7 @@ export async function openFile(file) {
     refresh();
   } catch (err) {
     console.error(err);
-    toast(friendlyError(err, `"${file.name}"`), { error: true, ms: 5000 });
+    showOpenError(err, file);
   } finally {
     busy(false);
   }
@@ -99,6 +99,7 @@ export async function openFile(file) {
 
 async function buildGrid() {
   thumbObserver.disconnect();
+  freeCanvases(el.grid);
   el.grid.replaceChildren();
   state.tiles = [];
   const first = await state.doc.getPage(1);

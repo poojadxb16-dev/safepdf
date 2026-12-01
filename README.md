@@ -44,7 +44,7 @@ SafePDF is a static website. There is **no server-side code**, no database and n
 - **No uploads.** Your PDFs are read and edited by your own browser using JavaScript. They are never sent anywhere.
 - **No storage.** Nothing is saved. Close the tab and your files are gone from memory.
 - **No tracking.** No analytics, no ads, no cookies, no third-party scripts.
-- **Works offline.** Once the page has loaded you can disconnect from the internet and keep working.
+- **Works offline.** Once you've opened a PDF, you can disconnect from the internet and keep working.
 
 ### How the promise is enforced (not just promised)
 

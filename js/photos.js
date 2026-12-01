@@ -33,7 +33,7 @@ export function init() {
     margin: $('#ph-margin'),
   };
   const input = $('#photos-file');
-  input.addEventListener('change', () => { addFiles([...input.files]); input.value = ''; });
+  input.addEventListener('change', () => { addFiles([...input.files]); });
   makeDropTarget(el.drop, addFiles);
   $('#photos-clear').addEventListener('click', () => {
     items.forEach((it) => URL.revokeObjectURL(it.url));

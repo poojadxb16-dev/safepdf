@@ -352,6 +352,20 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px s
 .form-field:disabled { background: transparent; border-color: transparent; cursor: not-allowed; }
 textarea.form-field { resize: none; padding-top: calc(var(--scale-factor) * 2px); overflow: auto; }
 select.form-field { padding: 0; }
+.form-field.has-date { padding-right: max(26px, calc(var(--scale-factor) * 20px)); }
+.ff-date-btn {
+  position: absolute; transform: translate(-100%, -50%); z-index: 1;
+  width: max(26px, calc(var(--scale-factor) * 20px)); height: max(26px, calc(var(--scale-factor) * 20px));
+  display: grid; place-items: center; border-radius: 6px; cursor: pointer;
+  color: var(--primary); background: rgba(238, 240, 255, .9);
+}
+.ff-date-btn:hover { background: var(--primary-soft); }
+.ff-date-btn svg { width: 70%; height: 70%; pointer-events: none; }
+.ff-date-btn input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
+  opacity: 0; cursor: pointer; font-size: 16px; /* 16px stops iPhones zooming in */
+}
+.ff-date-btn input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 .ff-check, .ff-radio { cursor: pointer; display: grid; place-items: center; padding: 0; }
 .ff-radio { border-radius: 50%; }
 .ff-check.on::after { content: ""; width: 60%; height: 35%; border-left: 2px solid #111827; border-bottom: 2px solid #111827; transform: translateY(-15%) rotate(-45deg); }
@@ -388,6 +402,40 @@ select.form-field { padding: 0; }
 .sig-saved-item { height: 48px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
 .sig-saved-item:hover { border-color: var(--primary); }
 .sig-saved-item img { height: 100%; max-width: 140px; object-fit: contain; }
+
+/* ---------- Back buttons ---------- */
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px;
+  padding: 8px 14px 8px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
+  color: var(--text); font-weight: 600; text-decoration: none; box-shadow: var(--shadow);
+}
+.back-link svg, .back-btn svg { width: 20px; height: 20px; }
+.back-link:hover, .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 8px; margin-right: 4px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+
+/* ---------- "What would you like to do?" pop-up ---------- */
+.choose-dialog { border: none; border-radius: 18px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-shadow: 0 20px 60px rgba(20,24,40,.3); color: var(--text); }
+.choose-dialog::backdrop { background: rgba(20, 24, 40, .45); }
+.choose-inner { padding: 20px; }
+.choose-inner .sig-head h2 { margin: 0; font-size: 1.3rem; }
+.choose-file { display: flex; align-items: center; gap: 8px; margin: 8px 0 16px; color: var(--muted); font-size: .95rem; min-width: 0; }
+.choose-file svg { width: 18px; height: 18px; flex: none; color: #e11d48; }
+.choose-file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.choose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choose-btn {
+  display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px; min-height: 68px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface); cursor: pointer;
+  transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+.choose-btn:hover, .choose-btn:focus-visible { border-color: var(--c); box-shadow: var(--shadow); transform: translateY(-1px); }
+.choose-btn .card-icon { width: 42px; height: 42px; margin: 0; flex: none; }
+.choose-btn .card-icon svg { width: 22px; height: 22px; }
+.choose-btn b { display: block; font-size: 1rem; }
+.choose-btn small { display: block; color: var(--muted); font-size: .82rem; margin-top: 2px; }
 
 /* ---------- Overlays ---------- */
 .drop-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(79, 70, 229, .12); border: 4px dashed var(--primary); display: grid; place-items: center; pointer-events: none; }
@@ -431,6 +479,9 @@ select.form-field { padding: 0; }
   .merge-thumb { width: 40px; height: 52px; }
   .drag-handle { display: none; }
   .merge-num { display: none; }
+  .choose-grid { grid-template-columns: 1fr; }
+  .choose-inner { padding: 16px; }
+  .back-btn { padding: 0 10px 0 6px; }
   .tool-btn { padding: 0 9px; }
   .tool-btn span { display: none; }
   .propbar { padding: 6px 10px; gap: 10px; }

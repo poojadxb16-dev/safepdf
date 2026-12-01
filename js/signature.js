@@ -29,13 +29,10 @@ export function init(opts) {
   };
 
   el.dialog.querySelectorAll('[data-sig]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.sig)));
-  el.form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const action = e.submitter?.value;
-    if (action === 'use') finish();
-    else if (action === 'cancel') el.dialog.close();
-    else if (canUse()) finish(); // Enter key in the name field
-  });
+  // Plain buttons, no <form>: some phone browsers reload the whole page when a form is "submitted".
+  el.use.addEventListener('click', () => { if (canUse()) finish(); });
+  el.dialog.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => el.dialog.close()));
+  el.name.addEventListener('keydown', (e) => { if (e.key === 'Enter' && canUse()) { e.preventDefault(); finish(); } });
   el.dialog.addEventListener('click', (e) => { if (e.target === el.dialog) el.dialog.close(); }); // click outside
 
   // Draw
@@ -55,11 +52,12 @@ export function init(opts) {
   renderFonts();
 
   // Upload
-  el.upload.addEventListener('change', () => { if (el.upload.files[0]) loadUpload(el.upload.files[0]); el.upload.value = ''; });
+  el.upload.addEventListener('change', () => { if (el.upload.files[0]) loadUpload(el.upload.files[0]); });
   el.whiten.addEventListener('change', showUploadPreview);
 }
 
 export function open() {
+  if (el.dialog.open) return;
   renderSaved();
   el.dialog.showModal();
   requestAnimationFrame(() => { sizeCanvas(); redraw(); });

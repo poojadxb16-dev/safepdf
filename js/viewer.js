@@ -1,14 +1,16 @@
 // SafePDF — PDF viewer: zoom, thumbnails, page navigation.
 // Pages render lazily (only the ones near the screen) so big PDFs stay fast.
-import { $, readFile, isPdf, openPdf, downloadBytes, toast, busy, friendlyError, makeDropTarget } from './util.js';
+import {
+  $, readFile, isPdf, openPdf, downloadBytes, toast, busy, friendlyError, showOpenError, makeDropTarget,
+  keepInMemory, IS_PHONE, MAX_CANVAS_PIXELS, pixelRatio, freeCanvases,
+} from './util.js';
 
 const ZOOM_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4];
 const THUMB_W = 120;
-const MAX_CANVAS_PIXELS = 16_000_000; // keep memory sane on phones
 
 const state = {
   doc: null,
-  bytes: null,
+  file: null,
   name: '',
   scale: 1,
   fit: true,        // keep "fit to width" when the window resizes
@@ -43,7 +45,6 @@ export function init({ onOpened } = {}) {
 
   const pick = (input) => input.addEventListener('change', () => {
     if (input.files[0]) openFile(input.files[0]);
-    input.value = '';
   });
   pick($('#viewer-file'));
   pick($('#v-open'));
@@ -60,7 +61,7 @@ export function init({ onOpened } = {}) {
   el.zoomLabel.addEventListener('click', () => { state.fit = true; applyScale(fitScale()); });
   el.thumbsToggle.addEventListener('click', () => setThumbs(el.viewer.classList.contains('no-thumbs')));
   $('#v-download').addEventListener('click', () => {
-    if (state.bytes) downloadBytes(state.bytes, state.name);
+    if (state.file) state.file.arrayBuffer().then((b) => downloadBytes(new Uint8Array(b), state.name));
   });
 
   el.container.addEventListener('scroll', () => requestAnimationFrame(updateCurrentPage), { passive: true });
@@ -84,7 +85,7 @@ export function init({ onOpened } = {}) {
     resizeTimer = setTimeout(() => { if (state.doc && state.fit) applyScale(fitScale()); }, 150);
   });
 
-  pageObserver = new IntersectionObserver(onPagesIntersect, { root: el.container, rootMargin: '800px 0px' });
+  pageObserver = new IntersectionObserver(onPagesIntersect, { root: el.container, rootMargin: IS_PHONE ? '300px 0px' : '800px 0px' });
   thumbObserver = new IntersectionObserver(onThumbsIntersect, { root: el.thumbs, rootMargin: '400px 0px' });
 
   if (window.innerWidth < 720) setThumbs(false);
@@ -99,11 +100,11 @@ export function onShow() {
 export async function openFile(file) {
   busy(true, 'Opening PDF…');
   try {
-    const bytes = await readFile(file);
-    const doc = await openPdf(bytes);
+    [file] = await keepInMemory([file]);
+    const doc = await openPdf(await readFile(file), { keepCopy: false });
     await closeDocument();
     state.doc = doc;
-    state.bytes = bytes;
+    state.file = file;
     state.name = file.name || 'document.pdf';
     await buildPages();
     el.filename.textContent = state.name;
@@ -119,7 +120,7 @@ export async function openFile(file) {
     el.container.focus({ preventScroll: true });
   } catch (err) {
     console.error(err);
-    toast(friendlyError(err, `"${file.name}"`), { error: true, ms: 5000 });
+    showOpenError(err, file);
   } finally {
     busy(false);
   }
@@ -131,6 +132,8 @@ async function closeDocument() {
   visible.clear();
   for (const p of state.pages) p.task?.cancel();
   state.pages = [];
+  freeCanvases(el.container);
+  freeCanvases(el.thumbs);
   el.container.replaceChildren();
   el.thumbs.replaceChildren();
   if (state.doc) await state.doc.destroy();
@@ -249,7 +252,7 @@ async function renderPage(p) {
   p.task?.cancel();
   p.renderingScale = scale;
 
-  let dpr = window.devicePixelRatio || 1;
+  let dpr = pixelRatio();
   const px = p.w * scale * dpr * p.h * scale * dpr;
   if (px > MAX_CANVAS_PIXELS) dpr *= Math.sqrt(MAX_CANVAS_PIXELS / px);
   const viewport = p.pdfPage.getViewport({ scale: scale * dpr });
@@ -262,8 +265,10 @@ async function renderPage(p) {
   p.task = task;
   try {
     await task.promise;
-    if (state.scale !== scale || !visible.has(p)) return;
-    p.canvas.replaceWith(canvas);
+    if (state.scale !== scale || !visible.has(p)) { canvas.width = canvas.height = 0; return; }
+    const old = p.canvas;
+    old.replaceWith(canvas);
+    old.width = old.height = 0;
     p.canvas = canvas;
     p.renderedScale = scale;
     p.loading.hidden = true;

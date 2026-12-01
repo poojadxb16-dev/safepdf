@@ -3,9 +3,11 @@ import * as pdfjsLib from '../vendor/pdf.min.mjs';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('../vendor/pdf.worker.min.mjs', import.meta.url).href;
 
-// Start the PDF engine as soon as the page loads (not on the first PDF), so every file
-// it needs is already in memory — SafePDF then keeps working even if you go offline.
-const sharedWorker = new pdfjsLib.PDFWorker({ name: 'safepdf' });
+// The PDF engine runs in a background worker. It's started on the first PDF (not when the page
+// loads): starting it early uses a lot of memory, and iPhones then shut the page down while
+// their file picker is open. One worker is shared by every tool after that.
+let sharedWorker = null;
+const getWorker = () => (sharedWorker ??= new pdfjsLib.PDFWorker({ name: 'safepdf' }));
 
 export { pdfjsLib };
 
@@ -21,13 +23,23 @@ export function isPdf(file) {
 }
 
 /**
- * Open PDF bytes with pdf.js. We pass a *copy* because pdf.js hands the
- * buffer to its worker, which would otherwise leave our original empty.
+ * Phones (especially iPhones) give a web page far less memory than laptops and silently
+ * reload the page when it uses too much. So on touch devices we draw pages a little less
+ * sharp and keep fewer copies of the PDF around.
  */
-export function openPdf(bytes) {
+export const IS_PHONE = matchMedia('(pointer: coarse)').matches;
+export const MAX_CANVAS_PIXELS = IS_PHONE ? 4_000_000 : 16_000_000;
+export const pixelRatio = () => Math.min(window.devicePixelRatio || 1, IS_PHONE ? 2 : 3);
+
+/**
+ * Open PDF bytes with pdf.js. By default we pass a *copy*, because pdf.js hands the buffer
+ * to its worker, which leaves the original empty. Pass { keepCopy: false } to save memory
+ * when the caller can re-read the file later.
+ */
+export function openPdf(bytes, { keepCopy = true } = {}) {
   return pdfjsLib.getDocument({
-    data: bytes.slice(),
-    worker: sharedWorker,
+    data: keepCopy ? bytes.slice() : bytes,
+    worker: getWorker(),
     isEvalSupported: false,
     enableXfa: false,
   }).promise;
@@ -52,6 +64,7 @@ export function toast(message, { error = false, ms = 3500 } = {}) {
   el.textContent = message;
   el.classList.toggle('error', error);
   el.hidden = false;
+  el.onclick = () => { el.hidden = true; }; // tap to close
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }
@@ -72,6 +85,16 @@ export function plural(n, word) {
 }
 
 /** Turn pdf.js / pdf-lib errors into something a non-technical person understands. */
+/**
+ * Tell the person a file couldn't be opened. Stays on screen (tap to close) and includes the
+ * technical reason in small print, which helps when reporting a problem.
+ */
+export function showOpenError(err, file) {
+  console.error(err);
+  const reason = `${err?.name || 'Error'}: ${err?.message || err}`.slice(0, 160);
+  toast(`${friendlyError(err, `"${file?.name || 'This file'}"`)}  (Details: ${reason})`, { error: true, ms: 60_000 });
+}
+
 export function friendlyError(err, name = 'This file') {
   const msg = String(err?.name || '') + ' ' + String(err?.message || err);
   if (/password|encrypt/i.test(msg)) return `${name} is password-protected. Please remove the password first.`;
@@ -141,4 +164,20 @@ export function formatRanges(pages) {
 /** File name without the .pdf extension, for naming outputs. */
 export function baseName(name) {
   return (name || 'document').replace(/\.[^.]+$/, '') || 'document';
+}
+
+/** Copy picked files into memory, so they stay readable however long the page waits to use them. */
+const inMemory = new WeakSet();
+export function keepInMemory(files) {
+  return Promise.all(files.map(async (f) => {
+    if (inMemory.has(f)) return f; // already copied, don't use memory twice
+    const copy = new File([await f.arrayBuffer()], f.name, { type: f.type, lastModified: f.lastModified });
+    inMemory.add(copy);
+    return copy;
+  }));
+}
+
+/** Empty page images before throwing them away. iPhones otherwise hold on to their memory for a while. */
+export function freeCanvases(root) {
+  root?.querySelectorAll?.('canvas').forEach((c) => { c.width = c.height = 0; });
 }

@@ -1,5 +1,5 @@
 // SafePDF — app shell: simple hash router + global drag & drop.
-import { $, isPdf, toast, makeDropTarget } from './util.js';
+import { $, isPdf, toast, makeDropTarget, keepInMemory } from './util.js';
 import * as viewer from './viewer.js';
 import * as merge from './merge.js';
 import * as split from './split.js';
@@ -32,7 +32,17 @@ function go(name) {
 }
 
 /** Decide what to do with files dropped or picked on the home screen. */
-function handleFiles(files) {
+async function handleFiles(picked) {
+  // Copy the files into memory straight away. Some phone browsers stop letting the page read
+  // a picked file a little later, and here the file is only used after the pop-up is answered.
+  let files;
+  try {
+    files = await keepInMemory(picked);
+  } catch (err) {
+    console.error(err);
+    toast("Sorry, that file couldn't be read. Please try choosing it again.", { error: true, ms: 6000 });
+    return;
+  }
   const pdfs = files.filter(isPdf);
   const images = files.filter(photos.isImage);
   if (!pdfs.length && images.length) {
@@ -45,18 +55,53 @@ function handleFiles(files) {
     return;
   }
   if (pdfs.length === 1) {
-    go('view');
-    viewer.openFile(pdfs[0]);
+    askWhatToDo(pdfs[0]);
   } else {
     go('merge');
     merge.addFiles(pdfs);
   }
 }
 
+/* "What would you like to do with this PDF?" — shown after one PDF is uploaded on the home screen. */
+const chooser = $('#choose-dialog');
+let chosenFile = null;
+
+function askWhatToDo(file) {
+  chosenFile = file;
+  $('#choose-file').textContent = file.name;
+  chooser.showModal();
+}
+
+chooser.addEventListener('click', (e) => {
+  if (e.target === chooser) { chooser.close(); return; } // tap outside closes it
+  const btn = e.target.closest('[data-go]');
+  if (!btn || !chosenFile) return;
+  const file = chosenFile;
+  chosenFile = null;
+  chooser.close();
+  const action = btn.dataset.go;
+  if (action === 'view') { go('view'); viewer.openFile(file); }
+  else if (action === 'split') { go('split'); split.openFile(file); }
+  else if (action === 'merge') { go('merge'); merge.addFiles([file]); }
+  else { go('edit'); editor.openFile(file, { tool: action }); } // fill, sign, highlight
+});
+chooser.addEventListener('close', () => { chosenFile = null; });
+chooser.querySelector('[data-close]').addEventListener('click', () => chooser.close());
+
+// Safety net: SafePDF never submits forms. Some phone browsers turn a "submit" into a full page
+// reload, which would throw away the file the person just picked.
+document.addEventListener('submit', (e) => e.preventDefault(), true);
+
 // Home dropzone + file picker
 const homeInput = $('#home-file');
-homeInput.addEventListener('change', () => { handleFiles([...homeInput.files]); homeInput.value = ''; });
+homeInput.addEventListener('change', () => { handleFiles([...homeInput.files]); });
 makeDropTarget($('#home-drop'), handleFiles);
+
+// Reset a file picker just before it opens (not right after a pick), so picking the same file
+// twice still works without making the just-picked file unreadable on some phones.
+document.addEventListener('click', (e) => {
+  if (e.target instanceof HTMLInputElement && e.target.type === 'file') e.target.value = '';
+}, true);
 
 // Whole-window drag & drop: shows an overlay, routes files based on the current screen.
 const overlay = $('#drop-overlay');
