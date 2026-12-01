@@ -701,7 +701,7 @@ function onPagePointerDown(e) {
     whenClickEnds(() => {
       const t = p.annEl.querySelector(`[data-id="${a.id}"] .text-box`);
       if (t) editText(a, t);
-    });
+    }, { now: e.pointerType !== 'mouse' });
   } else if (state.tool === 'highlight') {
     // Mouse on text → let the browser select text (handled on pointerup).
     // Touch, or mouse on an empty area → drag a highlight box.
@@ -741,10 +741,16 @@ function onPagePointerDown(e) {
 /**
  * Run `fn` once the current click has completely finished. Focusing a new box straight
  * away doesn't stick, because the browser finishes handling the click afterwards.
+ * With { now: true } (finger taps) it runs the moment the finger lifts instead: phones only
+ * open the keyboard if the box is focused during the tap itself, not a moment later.
  */
-function whenClickEnds(fn) {
+function whenClickEnds(fn, { now = false } = {}) {
   let done = false;
-  const run = () => { if (!done) { done = true; setTimeout(fn, 0); } };
+  const run = (ev) => {
+    if (done) return;
+    done = true;
+    if (now && ev?.type === 'pointerup') fn(); else setTimeout(fn, 0);
+  };
   window.addEventListener('pointerup', run, { once: true });
   setTimeout(run, 700);
 }

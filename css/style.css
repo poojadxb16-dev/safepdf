@@ -329,6 +329,9 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px s
   font-family: Helvetica, Arial, sans-serif; line-height: 1.2; white-space: pre; outline: none;
   padding: calc(var(--scale-factor) * 2px); min-width: calc(var(--scale-factor) * 10px); min-height: 1.2em;
 }
+/* An empty box stays big enough to tap and see on a phone, whatever the zoom (screen only, not saved in the PDF). */
+.text-box:empty, .text-box[contenteditable="true"] { min-width: 120px; min-height: 32px; }
+.text-box:empty::before { content: 'Type here'; color: #8a94a6; font-size: 14px; line-height: 32px; pointer-events: none; }
 .text-box[contenteditable="true"] { cursor: text; background: rgba(255,255,255,.7); box-shadow: 0 0 0 2px var(--primary); border-radius: 2px; }
 .ann-text.selected:has(.text-box[contenteditable="true"]) { outline: none; }
 
