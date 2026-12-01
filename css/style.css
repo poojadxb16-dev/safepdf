@@ -335,6 +335,9 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px s
 .text-box[contenteditable="true"] { cursor: text; background: rgba(255,255,255,.7); box-shadow: 0 0 0 2px var(--primary); border-radius: 2px; }
 .ann-text.selected:has(.text-box[contenteditable="true"]) { outline: none; }
 
+.ann-mark svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+/* Calendar button to the left of a selected date, big enough for a finger. */
+.ann-date-btn { left: 0; top: 50%; transform: translate(calc(-100% - 8px), -50%); width: 32px; height: 32px; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
 .ann-image img { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
 .resize-handle { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--primary); cursor: nwse-resize; display: none; touch-action: none; }
 .ann.selected .resize-handle { display: block; }

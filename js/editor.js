@@ -7,7 +7,13 @@ import {
 } from './util.js';
 import * as signature from './signature.js';
 import * as formFields from './form-fields.js';
-import { exportPdf } from './editor-export.js';
+import { exportPdf, MARK_PATHS } from './editor-export.js';
+import { makeDateButton, formatDate } from './date-fields.js';
+
+const DATE_FMT = 'dd/mm/yyyy';
+const MARK_TOOLS = ['check', 'cross'];
+const SIZED_TOOLS = ['text', 'date', ...MARK_TOOLS];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 const ZOOM_STEPS = [0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const HIGHLIGHT_COLORS = ['#fde047', '#86efac', '#f9a8d4', '#93c5fd', '#fdba74'];
@@ -68,7 +74,7 @@ export function init() {
   el.size.addEventListener('change', () => {
     state.textSize = +el.size.value;
     const a = getAnn(state.selected);
-    if (a?.type === 'text') { snapshot(); a.size = state.textSize; renderAnns(a.page); }
+    if (a?.type === 'text' || a?.type === 'mark') { snapshot(); a.size = state.textSize; renderAnns(a.page); }
   });
   $('#ed-download').addEventListener('click', download);
 
@@ -114,7 +120,7 @@ function applyPendingTool() {
   if (t === 'fill') {
     setTool('select');
     if (!formFields.count()) {
-      toast('This PDF has no fillable fields. Use the Text tool to type anywhere on it.', { ms: 6000 });
+      toast('This form has no fillable fields. Click or tap anywhere to type.', { ms: 6000 });
       setTool('text');
     } else {
       state.pages.find((p) => p.formEl.childElementCount)?.formEl.querySelector('input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])')?.focus({ preventScroll: false });
@@ -315,10 +321,23 @@ function updateProps() {
   } else if (t === 'text') {
     hint = 'Click anywhere on the page and start typing.';
     colors = TEXT_COLORS; current = state.textColor; onPick = (c) => { state.textColor = c; };
+  } else if (MARK_TOOLS.includes(t)) {
+    hint = `Tap each box you want to mark with ${t === 'check' ? '✓' : '✗'}. Switch to Select to move or resize a mark.`;
+    colors = TEXT_COLORS; current = state.textColor; onPick = (c) => { state.textColor = c; };
+  } else if (t === 'date') {
+    hint = "Tap where the date should go. It starts as today's date; use the calendar button beside it to pick another.";
+    colors = TEXT_COLORS; current = state.textColor; onPick = (c) => { state.textColor = c; };
   } else if (a) {
-    hint = { highlight: 'Highlight selected.', note: 'Note selected. Click it to edit.', text: 'Text selected. Double-click to edit, drag to move.', image: 'Signature selected. Drag to move, drag the corner to resize.' }[a.type];
+    hint = {
+      highlight: 'Highlight selected.',
+      note: 'Note selected. Click it to edit.',
+      text: a.date ? 'Date selected. Use the calendar button to change it. Drag to move, drag the corner to resize.'
+        : 'Text selected. Double-click (or tap again) to edit. Drag to move, drag the corner to resize.',
+      mark: 'Mark selected. Drag to move, drag the corner to resize.',
+      image: 'Signature selected. Drag to move, drag the corner to resize.',
+    }[a.type];
     if (a.type === 'highlight') colors = HIGHLIGHT_COLORS;
-    if (a.type === 'text') colors = TEXT_COLORS;
+    if (a.type === 'text' || a.type === 'mark') colors = TEXT_COLORS;
     if (a.type === 'note') colors = NOTE_COLORS;
     current = a.color;
     onPick = (c) => { snapshot(); a.color = c; renderAnns(a.page); };
@@ -342,11 +361,22 @@ function updateProps() {
       return b;
     }));
   }
-  const showSize = t === 'text' || a?.type === 'text';
+  const sizedAnn = a?.type === 'text' || a?.type === 'mark';
+  const showSize = SIZED_TOOLS.includes(t) || sizedAnn;
   el.sizeWrap.hidden = !showSize;
-  if (showSize) el.size.value = String(a?.type === 'text' ? a.size : state.textSize);
+  if (showSize) setSizeChoice(sizedAnn ? a.size : state.textSize);
   el.del.hidden = !a;
   el.lockWrap.hidden = !formFields.count();
+}
+
+/** Show a size in the Size menu, adding it if it came from dragging a corner (e.g. 21). */
+function setSizeChoice(size) {
+  const v = String(size);
+  if (![...el.size.options].some((o) => o.value === v)) {
+    const after = [...el.size.options].find((o) => +o.value > size) || null;
+    el.size.insertBefore(new Option(v, v), after);
+  }
+  el.size.value = v;
 }
 
 /* ===================== Annotation store ===================== */
@@ -461,6 +491,14 @@ function buildAnnEl(a, p) {
     t.spellcheck = true;
     wrap.append(t);
     enableDrag(wrap, a, p, { onDblClick: () => editText(a, t) });
+    addResizeHandle(wrap, a, p);
+    if (a.date && selected) wrap.append(dateButtonFor(a, t));
+  } else if (a.type === 'mark') {
+    place(wrap, p, a.x, a.y, a.size, a.size);
+    wrap.style.color = a.color;
+    wrap.innerHTML = `<svg viewBox="0 0 24 24" aria-label="${a.mark === 'check' ? 'Tick' : 'Cross'}"><path d="${MARK_PATHS[a.mark]}"/></svg>`;
+    enableDrag(wrap, a, p);
+    addResizeHandle(wrap, a, p);
   } else if (a.type === 'image') {
     place(wrap, p, a.x, a.y, a.w, a.h);
     const img = document.createElement('img');
@@ -468,12 +506,8 @@ function buildAnnEl(a, p) {
     img.alt = 'Signature';
     img.draggable = false;
     wrap.append(img);
-    const handle = document.createElement('span');
-    handle.className = 'resize-handle';
-    handle.setAttribute('aria-hidden', 'true');
-    wrap.append(handle);
     enableDrag(wrap, a, p);
-    enableResize(handle, wrap, a, p);
+    addResizeHandle(wrap, a, p);
   }
   if (selected && a.type !== 'note') {
     const del = document.createElement('button');
@@ -533,6 +567,7 @@ function enableDrag(node, a, p, { onClick, onDblClick } = {}) {
 
 function annBox(a) {
   if (a.type === 'highlight') return bounds(a.rects);
+  if (a.type === 'mark') return { x: a.x, y: a.y, w: a.size, h: a.size };
   return { x: a.x, y: a.y, w: a.w || 0, h: a.h || 0 };
 }
 
@@ -545,28 +580,52 @@ function moveAnnTo(a, orig, dx, dy, p) {
   else { a.x = orig.x + dx; a.y = orig.y + dy; }
 }
 
-/** Corner handle: resize a signature, keeping its proportions. */
+/** Corner handle (shown when selected): drag to make a signature, text, date or mark bigger or smaller. */
+function addResizeHandle(wrap, a, p) {
+  const handle = document.createElement('span');
+  handle.className = 'resize-handle';
+  handle.setAttribute('aria-hidden', 'true');
+  wrap.append(handle);
+  enableResize(handle, wrap, a, p);
+}
+
 function enableResize(handle, node, a, p) {
   handle.addEventListener('pointerdown', (e) => {
     if (state.tool !== 'select') return;
     e.preventDefault();
     e.stopPropagation();
+    if (document.activeElement?.isContentEditable) document.activeElement.blur();
     select(a.id);
     snapshot();
     const start = e.clientX;
-    const { w, h } = a;
+    const { w, h, size } = a;
     const target = p.annEl.querySelector(`[data-id="${a.id}"]`) || node;
+    const startW = Math.max(1, target.getBoundingClientRect().width / state.scale); // in PDF points
     const onMove = (ev) => {
-      const nw = Math.max(20, Math.min(p.w - a.x, w + (ev.clientX - start) / state.scale));
-      a.w = nw;
-      a.h = nw * (h / w);
-      target.style.width = pct(a.w, p.w);
-      target.style.height = pct(a.h, p.h);
+      const dx = (ev.clientX - start) / state.scale;
+      if (a.type === 'image') {
+        const nw = clamp(w + dx, 20, p.w - a.x);
+        a.w = nw;
+        a.h = nw * (h / w);
+        target.style.width = pct(a.w, p.w);
+        target.style.height = pct(a.h, p.h);
+      } else if (a.type === 'mark') {
+        a.size = Math.round(clamp(size + dx, 6, Math.min(p.w - a.x, p.h - a.y)));
+        target.style.width = pct(a.size, p.w);
+        target.style.height = pct(a.size, p.h);
+      } else if (a.type === 'text') {
+        // Text grows with the box: dragging the corner changes the font size.
+        a.size = Math.round(clamp(size * (startW + dx) / startW, 6, 96));
+        const box = target.querySelector('.text-box');
+        if (box) box.style.fontSize = `calc(var(--scale-factor) * ${a.size}px)`;
+      }
     };
     const onUp = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      if (a.size) state.textSize = a.size; // the next text or mark starts at this size
       renderAnns(p.num);
+      updateProps();
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
@@ -638,6 +697,24 @@ function editText(a, t) {
   });
 }
 
+/* ----- Ticks, crosses and dates ----- */
+
+/** Calendar button beside a date: picking a day replaces the text (DD/MM/YYYY). */
+function dateButtonFor(a, t) {
+  let snapped = false;
+  const field = { value: a.text, addEventListener() {}, getAttribute: () => 'this date' };
+  const btn = makeDateButton(field, DATE_FMT, (v) => {
+    if (!snapped) { snapshot(); snapped = true; }
+    a.text = v;
+    t.textContent = v; // no full redraw: the date wheel on phones is still open
+    state.dirty = true;
+  });
+  btn.classList.add('ann-date-btn');
+  // Taps on the button must reach the date picker, not start dragging or editing the text.
+  for (const type of ['pointerdown', 'dblclick']) btn.addEventListener(type, (e) => e.stopPropagation());
+  return btn;
+}
+
 /* ----- Placing a signature ----- */
 
 function placeSignature({ src, width, height }) {
@@ -702,6 +779,26 @@ function onPagePointerDown(e) {
       const t = p.annEl.querySelector(`[data-id="${a.id}"] .text-box`);
       if (t) editText(a, t);
     }, { now: e.pointerType !== 'mouse' });
+  } else if (MARK_TOOLS.includes(state.tool)) {
+    // Stays on this tool, so a whole column of Yes/No boxes can be ticked one tap after another.
+    e.preventDefault();
+    const pt = pointIn(p, e);
+    const s = state.textSize;
+    addAnn({ type: 'mark', mark: state.tool, page: p.num, x: clamp(pt.x - s / 2, 0, p.w - s), y: clamp(pt.y - s / 2, 0, p.h - s), size: s, color: state.textColor });
+  } else if (state.tool === 'date') {
+    e.preventDefault();
+    const pt = pointIn(p, e);
+    const a = addAnn({ type: 'text', date: true, page: p.num, x: pt.x, y: Math.max(0, pt.y - state.textSize * 0.6), text: formatDate(new Date(), DATE_FMT), size: state.textSize, color: state.textColor });
+    setTool('select');
+    state.selected = a.id;
+    renderAnns(p.num);
+    updateProps();
+    // Laptops: open the calendar straight away. Phones open it when the calendar button is tapped.
+    if (e.pointerType === 'mouse') {
+      whenClickEnds(() => {
+        try { p.annEl.querySelector(`[data-id="${a.id}"] .ann-date-btn input`)?.showPicker?.(); } catch { /* not allowed here */ }
+      });
+    }
   } else if (state.tool === 'highlight') {
     // Mouse on text → let the browser select text (handled on pointerup).
     // Touch, or mouse on an empty area → drag a highlight box.

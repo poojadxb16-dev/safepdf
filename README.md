@@ -15,7 +15,7 @@ Created by **Pooja Romley**.
 - **Photos to PDF:** turn JPG, PNG and WebP images into a single PDF
 - **Highlight & Comment:** highlight text and add sticky-note comments
 - **Add text** anywhere on a page
-- **Fill Forms:** fill in the fields of PDF forms
+- **Fill Forms:** fill in the fields of PDF forms, or type, tick (✓), cross (✗) and add dates anywhere on "flat" forms that have no fields
 - **Sign:** draw, type or upload your signature
 - **Download** the finished PDF from every tool
 
@@ -26,13 +26,17 @@ Want something to practise on? Open [`samples/test-form.pdf`](samples/test-form.
 
 ### Tool notes
 
-- **Fill Forms:** open a PDF form and its fields appear as blue boxes: text boxes, tick boxes, round option buttons and drop-down lists. Your answers are saved into the PDF's own form, so it can still be edited later in other apps. Tick **Lock answers on download** to make the answers part of the page so they can't be changed. If a PDF has no form fields, use the Text tool to type anywhere. (Very old "XFA" forms made with Adobe LiveCycle aren't supported by browsers.)
+- **Fill Forms:** open a PDF form and its fields appear as blue boxes: text boxes, tick boxes, round option buttons and drop-down lists. Your answers are saved into the PDF's own form, so it can still be edited later in other apps. Tick **Lock answers on download** to make the answers part of the page so they can't be changed. Date fields get a calendar button. (Very old "XFA" forms made with Adobe LiveCycle aren't supported by browsers.)
+- **Flat forms (no fillable fields):** many PDFs are just printed forms. SafePDF tells you when a form has no fields and switches to the Text tool so you can click or tap anywhere to type. Also handy:
+  - **Tick** and **Cross:** tap a box to put ✓ or ✗ in it. The tool stays on, so you can mark a whole list of Yes/No boxes one tap after another.
+  - **Date:** tap where the date goes. It starts as today's date (DD/MM/YYYY); use the calendar button beside it to pick another day.
+  - Switch to **Select** to move, resize (drag the round corner handle) or delete anything you added. The **Size** menu and colours work for text, dates, ticks and crosses.
 - **Annotate & Sign:** pick a tool, then:
   - **Highlight:** select text with the mouse, or drag a box over any area (works on scanned pages too). On phones, drag over the text.
   - **Note:** click where the comment belongs and type. Notes are saved as real PDF comments, so Adobe Reader, Preview and browsers show them as sticky notes.
-  - **Text:** click anywhere and type; change size and colour in the bar above the page.
+  - **Text:** click anywhere and type; change size and colour in the bar above the page, or drag the corner handle to make the text bigger or smaller.
   - **Sign:** draw with a mouse or finger, type your name in a handwriting style, or upload a photo of your signature (the white background is removed). Drag it into place and resize from the corner.
-  - Everything can be moved, recoloured, deleted and undone (Ctrl+Z) before you download. Highlights, text and signatures are drawn into the page so they look the same everywhere.
+  - Everything can be moved, recoloured, deleted and undone (Ctrl+Z) before you download. Highlights, text, dates, ticks, crosses and signatures are drawn into the page so they look the same everywhere.
   - Signatures are kept in memory only until you close the tab. A drawn or typed signature is a picture of your signature, not a certificate-based digital signature.
 - **Split & Extract:** tap pages to pick them (Shift-click selects a run of pages on desktop), or type ranges such as `1-3, 7, 10-`. Split mode can make one file per page, one file every N pages, or files from custom ranges. Several files download together as one `.zip`.
 - **Photos to PDF:** choose the page size (fit to photo, A4 or US Letter), orientation and margin. JPG and PNG photos are added without losing quality. Phone photos are turned the right way up automatically, and you can rotate any photo yourself. HEIC (iPhone) photos aren't supported by browsers yet.
@@ -109,6 +113,7 @@ js/zip.js            Bundles split files into one .zip download
 js/editor.js         Annotate, Fill & Sign editor
 js/editor-export.js  Saves highlights, notes, text, signatures and form answers into the PDF
 js/form-fields.js    Fillable PDF form fields
+js/date-fields.js    Calendar buttons and date formats (DD/MM/YYYY etc.)
 js/signature.js      Signature maker (draw / type / upload)
 js/util.js           Shared helpers (open, download, messages)
 vendor/              Open-source libraries, bundled locally

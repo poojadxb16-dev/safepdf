@@ -4,7 +4,7 @@
 import {
   PDFDocument, StandardFonts, rgb, degrees, BlendMode, PDFHexString, PDFString,
   pushGraphicsState, popGraphicsState, setFillingRgbColor, setStrokingRgbColor, setLineWidth,
-  fillAndStroke, moveTo, lineTo, stroke,
+  fillAndStroke, moveTo, lineTo, stroke, LineCapStyle,
 } from '../vendor/pdf-lib.esm.min.js';
 import { downloadBytes, baseName } from './util.js';
 import * as formFields from './form-fields.js';
@@ -14,6 +14,13 @@ const hexToRgb = (hex) => {
   return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
 };
 const color = (hex) => rgb(...hexToRgb(hex));
+
+// Tick and cross, drawn in a 24×24 box with round line ends (the editor shows the same paths).
+export const MARK_PATHS = {
+  check: 'M4 12.5 L9.5 18 L20 6',
+  cross: 'M6 6 L18 18 M18 6 L6 18',
+};
+const MARK_STROKE = 3; // line width, in the same 24×24 units
 
 const LINE_HEIGHT = 1.2;
 const BASELINE = 0.945; // where the first baseline sits inside a 1.2 line box (Helvetica/Arial)
@@ -58,6 +65,12 @@ export async function exportPdf({ bytes, name, pages, anns, lockForm = false }) 
         const [x, y] = toPdf(a.x, a.y + h);
         page.drawImage(img, { x, y, width: w, height: h, rotate: degrees(rot) });
       }
+    } else if (a.type === 'mark') {
+      const [x, y] = toPdf(a.x, a.y); // top-left corner as seen on screen
+      page.drawSvgPath(MARK_PATHS[a.mark], {
+        x, y, scale: a.size / 24, rotate: degrees(rot),
+        borderColor: color(a.color), borderWidth: MARK_STROKE, borderLineCap: LineCapStyle.Round,
+      });
     } else if (a.type === 'image') {
       let img = imageCache.get(a.src);
       if (!img) { img = await pdf.embedPng(dataUrlToBytes(a.src)); imageCache.set(a.src, img); }
