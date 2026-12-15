@@ -88,6 +88,17 @@ export function init() {
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.ed-more-wrap')) setMore(false); });
   $('#ed-open').addEventListener('change', () => setMore(false));
 
+  // Phones: hide the bars while typing on the page, so the form isn't squeezed above the keyboard.
+  document.addEventListener('focusin', updateTypingMode);
+  document.addEventListener('focusout', () => setTimeout(updateTypingMode, 50)); // let focus land first
+  const doneBtn = $('#ed-typing-done');
+  // pointerdown + preventDefault: the tap must not move focus before we finish typing ourselves.
+  const finishTyping = () => { document.activeElement?.blur?.(); updateTypingMode(); };
+  doneBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); finishTyping(); });
+  doneBtn.addEventListener('click', finishTyping); // keyboard users
+  window.visualViewport?.addEventListener('resize', placeTypingUi);
+  window.visualViewport?.addEventListener('scroll', placeTypingUi);
+
   // Phones: the tool bar scrolls sideways; its right edge fades until you reach the end.
   el.tools.addEventListener('scroll', updateToolsFade, { passive: true });
   window.addEventListener('resize', updateToolsFade);
@@ -396,6 +407,41 @@ function updateProps() {
 /** Light up S, M or L. A size made by dragging a corner (e.g. 21) lights up none of them. */
 function setSizeChoice(size) {
   el.size.querySelectorAll('[data-size]').forEach((b) => b.classList.toggle('active', +b.dataset.size === size));
+}
+
+/* ----- Typing mode (phones) ----- */
+
+/** Is someone typing into the page right now (a text box, note, date or form box)? */
+function isTypingOnPage() {
+  const a = document.activeElement;
+  if (!a || !el.pagesBox.contains(a)) return false;
+  if (a.isContentEditable || a.tagName === 'TEXTAREA') return true;
+  // Text-like form boxes only: tick boxes, drop-downs and the hidden date pickers don't open a keyboard.
+  return a.tagName === 'INPUT' && !['checkbox', 'radio', 'date', 'file', 'button'].includes(a.type);
+}
+
+function updateTypingMode() {
+  const typing = isTypingOnPage();
+  if (typing === document.body.classList.contains('ed-typing')) return;
+  document.body.classList.toggle('ed-typing', typing);
+  if (typing) requestAnimationFrame(placeTypingUi);
+}
+
+/**
+ * Keep the Done button just above the keyboard (bottom of what's visible), and the box being typed
+ * in on screen (hiding the bars shifts the page, and the keyboard covers the lower half).
+ */
+function placeTypingUi() {
+  if (!document.body.classList.contains('ed-typing')) return;
+  const vv = window.visualViewport;
+  const top = vv ? vv.offsetTop : 0;
+  const visibleH = vv ? vv.height : window.innerHeight;
+  $('#ed-typing-done').style.top = `${top + visibleH - 50}px`;
+  const box = document.activeElement?.getBoundingClientRect?.();
+  if (!box) return;
+  const above = box.top - top < 16;                  // scrolled off the top
+  const below = box.bottom - top > visibleH - 60;    // under the Done button or the keyboard
+  if (above || below) el.pagesBox.scrollTop += box.top - top - visibleH * 0.3;
 }
 
 /** Phones: fade the tool bar's right edge while more tools are hidden off-screen. */

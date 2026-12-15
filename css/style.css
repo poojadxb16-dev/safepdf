@@ -605,6 +605,21 @@ select.form-field { padding: 0; }
   .ed-tip { margin-top: 8px; flex-wrap: wrap; font-size: .92rem; }
   .ed-tip .btn { margin-left: auto; }
 
+  /* While typing on a phone: hide every bar so the form gets the whole space above the keyboard. */
+  body.ed-typing .topbar,
+  body.ed-typing .ed-left, body.ed-typing .ed-right,
+  body.ed-typing .propbar, body.ed-typing .ed-tools, body.ed-typing .ed-tip { display: none; }
+  body.ed-typing .viewer { height: 100vh; height: 100dvh; }
+  body.ed-typing .typing-done { display: inline-flex; }
+}
+/* Floating button, shown only while typing on a phone, just above the keyboard
+   (editor.js keeps it there as the keyboard opens). */
+.typing-done {
+  display: none; position: fixed; right: 10px; top: calc(100dvh - 50px); z-index: 60;
+  height: 40px; padding: 0 14px; border-radius: 999px; box-shadow: var(--shadow-lg); font-size: .92rem;
+}
+@media (max-width: 720px) {
+
   .toolbar { padding: 6px 8px; justify-content: center; }
   .file-name { display: none; }
   .btn span { display: none; }
