@@ -71,19 +71,44 @@ main { flex: 1; width: 100%; }
 .dropzone strong { font-size: 1.15rem; }
 .dropzone span { color: var(--muted); }
 .dropzone u { color: var(--primary); text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.home-drop { max-width: 640px; margin: 0 auto; }
+/* Home drop zone: the whole box opens the file picker; the button shows where to start. */
+.home-drop { max-width: 680px; margin: 0 auto; padding: 32px 20px; gap: 10px; }
+.home-drop .drop-icon { width: 52px; height: 52px; border-radius: 14px; background: var(--primary-soft); display: grid; place-items: center; }
+.home-drop .drop-icon svg { width: 30px; height: 30px; }
+.home-drop .drop-btn { pointer-events: none; margin-top: 4px; } /* the click goes to the label */
+.home-drop .drop-btn svg { width: 22px; height: 22px; color: #fff; }
+.home-drop:hover .drop-btn { background: var(--primary-dark); }
+.home-drop .drop-or { color: var(--text); font-size: 1.02rem; }
+.home-drop .drop-types { font-size: .9rem; }
+.stroke-icon { fill: none !important; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.section-title { margin: 48px 0 18px; font-size: 1.35rem; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.trust-chips { list-style: none; padding: 0; margin: 16px 0 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.trust-chips li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: .9rem; font-weight: 600; }
+.trust-chips svg { width: 17px; height: 17px; color: var(--good); }
+
+.how-it-works {
+  list-style: none; margin: 36px 0 0; padding: 18px 24px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.how-it-works li { display: flex; align-items: center; gap: 12px; font-size: 1.02rem; }
+.step-icon { width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; }
+.step-icon svg { width: 22px; height: 22px; }
+
+.section-title { margin: 44px 0 4px; font-size: 1.35rem; }
+.group-title { margin: 20px 0 10px; font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.cards { display: grid; gap: 16px; }
+.cards-4 { grid-template-columns: repeat(4, 1fr); }
+.cards-3 { grid-template-columns: repeat(3, 1fr); }
 .card {
   position: relative;
-  display: block; padding: 22px;
+  display: flex; flex-direction: column; padding: 20px;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
   box-shadow: var(--shadow);
   text-decoration: none; color: var(--text);
   transition: transform .15s, box-shadow .15s, border-color .15s;
 }
-a.card:hover, a.card:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--c); outline: none; }
+a.card:hover, a.card:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--primary); outline: none; }
 .card-icon {
   width: 48px; height: 48px; border-radius: 12px;
   display: grid; place-items: center;
@@ -93,13 +118,17 @@ a.card:hover, a.card:focus-visible { transform: translateY(-3px); box-shadow: va
 .card-icon svg { width: 26px; height: 26px; }
 .card h3 { margin: 0 0 6px; font-size: 1.1rem; }
 .card p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.45; }
-.card.soon { opacity: .6; cursor: default; }
-.badge { position: absolute; top: 16px; right: 16px; font-size: .72rem; font-weight: 700; background: #f1f2f6; color: var(--muted); padding: 4px 9px; border-radius: 999px; }
+.card-open { margin-top: auto; padding-top: 14px; color: var(--primary); font-weight: 700; font-size: .92rem; }
+a.card:hover .card-open span { margin-left: 3px; }
+.card-open span { display: inline-block; transition: margin .15s; }
 
-.promise { margin-top: 48px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 28px; box-shadow: var(--shadow); }
-.promise h2 { margin: 0 0 12px; font-size: 1.2rem; }
-.promise ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--muted); line-height: 1.5; }
-.promise b { color: var(--text); }
+.promise { margin-top: 44px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 28px; box-shadow: var(--shadow); }
+.promise h2 { margin: 0 0 16px; font-size: 1.2rem; }
+.promise ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; color: var(--muted); line-height: 1.45; font-size: .95rem; }
+.promise li { display: flex; flex-direction: column; gap: 6px; }
+.promise b { color: var(--text); font-size: 1rem; }
+.promise-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--good-soft); color: var(--good); display: grid; place-items: center; margin-bottom: 2px; }
+.promise-icon svg { width: 22px; height: 22px; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -269,21 +298,75 @@ input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px s
 
 /* ---------- Annotate & Sign editor ---------- */
 :root { --scale-round-x: 1px; --scale-round-y: 1px; }
-.tools { gap: 2px; }
+/* Laptop: one row (back · tools · undo/zoom/open/download), then the instruction strip,
+   an optional tip, and the pages. Phones rearrange the same pieces further down. */
+.editor.viewer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-areas: "left tools right" "props props props" "tip tip tip" "body body body";
+}
+.ed-left, .ed-tools, .ed-right {
+  display: flex; align-items: center; gap: 4px; min-width: 0;
+  background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 12px;
+}
+.ed-left { grid-area: left; }
+.ed-tools { grid-area: tools; justify-content: center; gap: 2px; position: relative; z-index: 6; }
+.ed-right { grid-area: right; gap: 8px; }
+.ed-body { grid-area: body; }
+.ed-filename { display: none; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-more-btn { display: none; }
+.ed-more { display: contents; }
+.zoom-group { display: inline-flex; align-items: center; gap: 2px; }
+.tool-sep { width: 1px; height: 22px; background: var(--line); margin: 0 6px; flex: none; }
+
 .tool-btn {
+  position: relative; flex: none;
   display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px;
   border: none; background: transparent; border-radius: 10px; cursor: pointer; font-weight: 600; color: var(--text);
 }
 .tool-btn svg { width: 20px; height: 20px; }
 .tool-btn:hover { background: #eef0f6; }
-.tool-btn.active { background: var(--primary-soft); color: var(--primary); }
+.tool-btn.active, .tool-btn.active:hover { background: var(--primary); color: #fff; }
+/* Short explanation under each tool when the mouse rests on it. */
+@media (hover: hover) {
+  .tool-btn[data-tip]:hover::after {
+    content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    background: #1f2333; color: #fff; font-size: .8rem; font-weight: 500; padding: 6px 10px; border-radius: 8px;
+    white-space: nowrap; pointer-events: none; box-shadow: var(--shadow-lg);
+  }
+}
+
 .propbar {
+  grid-area: props;
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap; min-height: 46px;
   padding: 6px 14px; background: #fafbff; border-bottom: 1px solid var(--line); font-size: .92rem;
 }
-.prop-hint { color: var(--muted); flex: 1 1 260px; }
+.prop-hint { display: flex; align-items: center; gap: 8px; color: var(--text); flex: 1 1 260px; }
+.prop-hint svg { width: 18px; height: 18px; flex: none; color: var(--primary); }
 .prop-group { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-.prop-group select { height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 0 6px; background: #fff; }
+.size-seg { display: inline-flex; background: #e8eaf2; border-radius: 9px; padding: 3px; gap: 2px; }
+.size-seg button { min-width: 34px; height: 28px; border: none; background: transparent; border-radius: 7px; font-weight: 700; cursor: pointer; color: var(--muted); }
+.size-seg button.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+/* "This form has no fillable boxes" tip: stays until "Got it". */
+.ed-tip {
+  grid-area: tip; display: flex; align-items: center; gap: 12px;
+  margin: 12px auto 0; width: min(920px, calc(100% - 24px));
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--primary);
+  border-radius: 12px; padding: 12px 14px; box-shadow: var(--shadow);
+}
+.ed-tip p { margin: 0; flex: 1; line-height: 1.4; }
+.ed-tip-icon { width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; }
+.ed-tip-icon svg { width: 20px; height: 20px; }
+
+/* Smaller laptops: the tool names don't fit on one row, so show icons (the tooltip still names them). */
+@media (min-width: 721px) and (max-width: 1279px) {
+  .ed-tools .tool-btn { padding: 0 10px; }
+  .ed-tools .tool-btn span { display: none; }
+  .ed-tools .tool-sep { margin: 0 3px; }
+  .ed-left .back-btn span { display: none; }
+}
 .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: var(--sw); box-shadow: 0 0 0 1px #c9cde0; cursor: pointer; padding: 0; }
 .swatch.active { box-shadow: 0 0 0 2px var(--primary); }
 .btn.small { height: 32px; padding: 0 12px; font-size: .9rem; }
@@ -469,10 +552,58 @@ select.form-field { padding: 0; }
   .privacy-pill { font-size: .75rem; padding: 6px 10px; }
   .privacy-pill span { max-width: 170px; line-height: 1.2; }
   .view[data-view="home"] { padding-top: 16px; }
-  .cards { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .card { padding: 16px; }
-  .card p { font-size: .85rem; }
-  .badge { position: static; display: inline-block; margin-top: 10px; }
+  .home-drop { padding: 24px 16px; }
+  .home-drop .drop-btn { width: 100%; }
+  .how-it-works { grid-template-columns: 1fr; gap: 12px; padding: 16px; margin-top: 28px; }
+  .section-title { margin-top: 32px; }
+  /* Phone tool cards: one per row, icon on the left, "Open →" on the right. */
+  .cards-4, .cards-3 { grid-template-columns: 1fr; gap: 10px; }
+  .card { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; column-gap: 12px; padding: 14px; }
+  .card-icon { width: 44px; height: 44px; margin: 0; }
+  .card-icon svg { width: 24px; height: 24px; }
+  .card h3 { font-size: 1.05rem; margin-bottom: 3px; }
+  .card p { font-size: .9rem; }
+  .card-open { margin: 0; padding: 2px 0 0; font-size: .88rem; }
+  .promise { padding: 18px; }
+  .promise ul { grid-template-columns: 1fr 1fr; gap: 16px; font-size: .88rem; }
+
+  /* Editor on phones: back · file name · undo · ⋯ · Download on top; instructions and tools at the bottom. */
+  .editor.viewer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "left right" "tip tip" "body body" "props props" "tools tools";
+  }
+  .ed-left, .ed-right { padding: 6px 8px; gap: 6px; }
+  .ed-left .back-btn { width: 40px; padding: 0; justify-content: center; margin: 0; flex: none; }
+  .ed-left .back-btn span { display: none; }
+  .ed-filename { display: block; font-size: .9rem; }
+  .ed-right #ed-download span { display: inline; }
+  .ed-right #ed-download { padding: 0 12px; }
+  .ed-more-wrap { position: relative; }
+  .ed-more-btn { display: grid; }
+  .ed-more {
+    display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 40;
+    flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; min-width: 200px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-lg);
+  }
+  .ed-more.open { display: flex; }
+  .ed-more .zoom-group { justify-content: space-between; }
+  .ed-more .zoom-label { flex: 1; height: 40px; }
+  .ed-tools {
+    justify-content: flex-start; overflow-x: auto; scrollbar-width: none;
+    border-bottom: none; border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  }
+  .ed-tools::-webkit-scrollbar { display: none; }
+  /* Fade at the right edge says "there's more, swipe" until the end is reached. */
+  .ed-tools:not(.at-end) { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+  .ed-tools .tool-btn { flex-direction: column; justify-content: center; gap: 3px; min-width: 60px; height: 54px; padding: 0 6px; font-size: .72rem; }
+  .ed-tools .tool-btn svg { width: 22px; height: 22px; }
+  .ed-tools .tool-sep { height: 34px; margin: 0 2px; }
+  .propbar { border-bottom: none; border-top: 1px solid var(--line); padding: 8px 10px; gap: 10px; }
+  .propbar .swatch { width: 32px; height: 32px; }
+  .size-seg button { min-width: 40px; height: 34px; }
+  .ed-tip { margin-top: 8px; flex-wrap: wrap; font-size: .92rem; }
+  .ed-tip .btn { margin-left: auto; }
 
   .toolbar { padding: 6px 8px; justify-content: center; }
   .file-name { display: none; }
@@ -488,10 +619,7 @@ select.form-field { padding: 0; }
   .choose-grid { grid-template-columns: 1fr; }
   .choose-inner { padding: 16px; }
   .back-btn { padding: 0 10px 0 6px; }
-  .tool-btn { padding: 0 9px; }
-  .tool-btn span { display: none; }
-  .propbar { padding: 6px 10px; gap: 10px; }
-  .prop-hint { font-size: .85rem; }
+  .prop-hint { font-size: .88rem; flex-basis: 100%; }
   .sig-inner { padding: 16px; }
   .sig-fonts { grid-template-columns: 1fr; }
   .file-bar { flex-wrap: wrap; }
@@ -505,6 +633,10 @@ select.form-field { padding: 0; }
   .merge-ctrl .icon-btn { width: 36px; }
 }
 @media (max-width: 420px) {
-  .cards { grid-template-columns: 1fr; }
   .privacy-pill svg { display: none; }
+}
+/* Mid-size screens (tablets, narrow windows): fewer cards per row. */
+@media (min-width: 721px) and (max-width: 960px) {
+  .cards-4 { grid-template-columns: repeat(2, 1fr); }
+  .promise ul { grid-template-columns: 1fr 1fr; }
 }

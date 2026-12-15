@@ -30,11 +30,11 @@ Want something to practise on? Open [`samples/test-form.pdf`](samples/test-form.
 - **Flat forms (no fillable fields):** many PDFs are just printed forms. SafePDF tells you when a form has no fields and switches to the Text tool so you can click or tap anywhere to type. Also handy:
   - **Tick** and **Cross:** tap a box to put ✓ or ✗ in it. The tool stays on, so you can mark a whole list of Yes/No boxes one tap after another.
   - **Date:** tap where the date goes. It starts as today's date (DD/MM/YYYY); use the calendar button beside it to pick another day.
-  - Switch to **Select** to move, resize (drag the round corner handle) or delete anything you added. The **Size** menu and colours work for text, dates, ticks and crosses.
+  - Switch to **Select** to move, resize (drag the round corner handle) or delete anything you added. The **Size** buttons (S, M, L) and colours work for text, dates, ticks and crosses; drag the corner for any other size.
 - **Annotate & Sign:** pick a tool, then:
   - **Highlight:** select text with the mouse, or drag a box over any area (works on scanned pages too). On phones, drag over the text.
   - **Note:** click where the comment belongs and type. Notes are saved as real PDF comments, so Adobe Reader, Preview and browsers show them as sticky notes.
-  - **Text:** click anywhere and type; change size and colour in the bar above the page, or drag the corner handle to make the text bigger or smaller.
+  - **Text:** click anywhere and type; change size (S, M, L) and colour in the instruction strip, or drag the corner handle to make the text bigger or smaller.
   - **Sign:** draw with a mouse or finger, type your name in a handwriting style, or upload a photo of your signature (the white background is removed). Drag it into place and resize from the corner.
   - Everything can be moved, recoloured, deleted and undone (Ctrl+Z) before you download. Highlights, text, dates, ticks, crosses and signatures are drawn into the page so they look the same everywhere.
   - Signatures are kept in memory only until you close the tab. A drawn or typed signature is a picture of your signature, not a certificate-based digital signature.

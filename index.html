@@ -41,60 +41,79 @@
       <div class="hero">
         <h1>Simple PDF tools.<br><span class="accent">Totally private.</span></h1>
         <p>Everything happens right here in your browser. No uploads, no sign-up, no cost.</p>
+        <!-- The whole box is clickable (it's a label for the file input), the button just makes that obvious. -->
         <label class="dropzone home-drop" id="home-drop">
           <input type="file" id="home-file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png" multiple hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13v6H5v-6H3v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2Zm-6-.8 2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V3h2v9.2Z"/></svg>
-          <strong>Drop a PDF or photos here</strong>
-          <span>or <u>choose a file</u>, then pick what you'd like to do with it.</span>
+          <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 13v6H5v-6H3v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6h-2Zm-6-.8 2.6-2.6L17 11l-5 5-5-5 1.4-1.4 2.6 2.6V3h2v9.2Z"/></svg></span>
+          <span class="btn primary big drop-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2Z"/></svg>Choose a PDF or photos</span>
+          <span class="drop-or">or drag and drop here</span>
+          <span class="drop-types">Works with PDF, JPG and PNG</span>
         </label>
+        <ul class="trust-chips" aria-label="Privacy guarantees">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></svg>No upload</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></svg>No sign-up</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.2 14.2-3.5-3.5 1.4-1.4 2.1 2.1 4.9-4.9 1.4 1.4-6.3 6.3Z"/></svg>Free</li>
+        </ul>
       </div>
 
-      <h2 class="section-title">What would you like to do?</h2>
-      <div class="cards">
+      <ol class="how-it-works" aria-label="How it works">
+        <li><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5ZM11 19h2v-4.2l1.6 1.6 1.4-1.4-4-4-4 4 1.4 1.4 1.6-1.6V19Z"/></svg></span><span><b>1.</b> Choose your file</span></li>
+        <li><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.2 1.4L16 19l-2.4 1.2-3.3-6.6L5 18V3Z"/></svg></span><span><b>2.</b> Pick what to do</span></li>
+        <li><span class="step-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2Zm14-9h-4V3H9v8H5l7 7 7-7Z"/></svg></span><span><b>3.</b> Download</span></li>
+      </ol>
+
+      <h2 class="section-title">Or pick a tool first</h2>
+
+      <h3 class="group-title">Organise</h3>
+      <div class="cards cards-4">
         <a class="card" href="#/view" style="--c:#4f46e5">
           <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M12 5C6.5 5 2.7 9.1 1.5 12c1.2 2.9 5 7 10.5 7s9.3-4.1 10.5-7C21.3 9.1 17.5 5 12 5Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg></div>
-          <h3>View PDF</h3>
-          <p>Open, zoom and flip through pages with thumbnails.</p>
+          <div class="card-body"><h3>View PDF</h3><p>Read pages, zoom in and flip through thumbnails.</p></div>
+          <span class="card-open">Open <span aria-hidden="true">→</span></span>
         </a>
         <a class="card" href="#/merge" style="--c:#0d9488">
           <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M4 3h9v4H4V3Zm0 6h9v4H4V9Zm0 6h9v6H4v-6Zm11 3 3 3 3-3h-2V8a3 3 0 0 0-3-3h-1v2h1a1 1 0 0 1 1 1v10h-2Z"/></svg></div>
-          <h3>Merge PDFs</h3>
-          <p>Combine several PDFs into one, in the order you choose.</p>
+          <div class="card-body"><h3>Merge PDFs</h3><p>Combine several PDFs into one file, in your order.</p></div>
+          <span class="card-open">Open <span aria-hidden="true">→</span></span>
         </a>
         <a class="card" href="#/split" style="--c:#7c3aed">
           <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M9.6 8.6A3.5 3.5 0 1 0 8 9.9L10 12l-2 2.1A3.5 3.5 0 1 0 9.6 15.4L12 13l7 7h3v-1L9.6 8.6ZM6.5 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm0 11a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM19 4l-6 6 2 2 7-7V4h-3Z"/></svg></div>
-          <h3>Split &amp; Extract</h3>
-          <p>Split a PDF or pull out just the pages you need.</p>
+          <div class="card-body"><h3>Split &amp; Extract</h3><p>Pull out just the pages you need into a new PDF.</p></div>
+          <span class="card-open">Open <span aria-hidden="true">→</span></span>
         </a>
         <a class="card" href="#/photos" style="--c:#16a34a">
           <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2ZM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5ZM8 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg></div>
-          <h3>Photos to PDF</h3>
-          <p>Turn JPG and PNG images into a single PDF.</p>
+          <div class="card-body"><h3>Photos to PDF</h3><p>Turn JPG and PNG photos into a single PDF.</p></div>
+          <span class="card-open">Open <span aria-hidden="true">→</span></span>
         </a>
+      </div>
+
+      <h3 class="group-title">Edit &amp; sign</h3>
+      <div class="cards cards-3">
         <a class="card" href="#/edit?tool=highlight" style="--c:#d97706">
           <div class="card-icon"><svg viewBox="0 0 24 24"><path d="m15.2 3.6 5.2 5.2-9.9 9.9H5.3v-5.2l9.9-9.9ZM3 21h18v-2H3v2Z"/></svg></div>
-          <h3>Highlight &amp; Comment</h3>
-          <p>Highlight text, add sticky notes and type text anywhere.</p>
+          <div class="card-body"><h3>Highlight &amp; Comment</h3><p>Highlight text, add sticky notes and type anywhere.</p></div>
+          <span class="card-open">Open <span aria-hidden="true">→</span></span>
         </a>
         <a class="card" href="#/edit?tool=fill" style="--c:#2563eb">
-          <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M5 4h14v3h-2V6h-4v12h2v2H9v-2h2V6H7v1H5V4Z"/></svg></div>
-          <h3>Fill Forms</h3>
-          <p>Fill in the form fields of a PDF form.</p>
+          <div class="card-icon"><svg class="stroke-icon" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div>
+          <div class="card-body"><h3>Fill Forms</h3><p>Type, tick ✓, cross ✗ and add dates on any form.</p></div>
+          <span class="card-open">Open <span aria-hidden="true">→</span></span>
         </a>
         <a class="card" href="#/edit?tool=sign" style="--c:#db2777">
           <div class="card-icon"><svg viewBox="0 0 24 24"><path d="M3 17c3-6 5-9 6.5-9 2 0-1 7 1 7 1.5 0 2.5-3 4-3s1 3 2.5 3c.8 0 1.6-.6 2.5-1.5l1.3 1.4C19.6 16.1 18.5 17 17 17c-2 0-2-2.4-2.6-2.4-.7 0-1.6 2.9-4 2.9-3 0-.8-6.4-1-6.4C8.7 11 7 14 4.8 18L3 17Zm0 3h18v1.5H3V20Z"/></svg></div>
-          <h3>Sign</h3>
-          <p>Draw, type or upload your signature.</p>
+          <div class="card-body"><h3>Sign</h3><p>Draw, type or upload your signature onto any page.</p></div>
+          <span class="card-open">Open <span aria-hidden="true">→</span></span>
         </a>
       </div>
 
       <div class="promise">
         <h2>The SafePDF promise</h2>
         <ul>
-          <li><b>No uploads.</b> Your PDFs are opened and edited by your own browser, never sent to a server.</li>
-          <li><b>No storage.</b> Close the tab and everything is gone. We keep nothing.</li>
-          <li><b>No tracking.</b> No accounts, no ads, no analytics.</li>
-          <li><b>Works offline.</b> Once you&rsquo;ve opened a PDF, you can even disconnect from the internet.</li>
+          <li><span class="promise-icon"><svg class="stroke-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.1 4.5 4.5 0 0 0 7 18Z"/><path d="M3 3l18 18"/></svg></span><b>No uploads</b><span>Your PDFs are opened and edited by your own browser, never sent to a server.</span></li>
+          <li><span class="promise-icon"><svg class="stroke-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><b>No storage</b><span>Close the tab and everything is gone. We keep nothing.</span></li>
+          <li><span class="promise-icon"><svg class="stroke-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/><path d="M3 3l18 18"/></svg></span><b>No tracking</b><span>No accounts, no ads, no analytics.</span></li>
+          <li><span class="promise-icon"><svg class="stroke-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01"/><path d="M3 3l18 18"/></svg></span><b>Works offline</b><span>Once you&rsquo;ve opened a PDF, you can even disconnect from the internet.</span></li>
         </ul>
       </div>
     </section>
@@ -188,61 +207,71 @@
         </label>
       </div>
 
+      <!-- Laid out as a grid (see .editor in style.css): one row of controls on laptops;
+           on phones the tools move to a bar at the bottom, next to your thumb. -->
       <div class="viewer editor" id="editor" hidden>
-        <div class="toolbar" role="toolbar" aria-label="Editing tools">
-          <div class="tb-group">
-            <a class="back-btn" href="#/" title="Back to all tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2Z"/></svg><span>All tools</span></a>
+        <div class="ed-left">
+          <a class="back-btn" href="#/" aria-label="Back to all tools" title="Back to all tools"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2Z"/></svg><span>All tools</span></a>
+          <span class="ed-filename" id="ed-filename"></span>
+        </div>
+        <div class="ed-tools" id="ed-tools" role="toolbar" aria-label="Editing tools">
+          <button class="tool-btn active" data-tool="select" aria-label="Select" data-tip="Move, resize or delete things you added (Esc)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.2 1.4L16 19l-2.4 1.2-3.3-6.6L5 18V3Z"/></svg><span>Select</span>
+          </button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button class="tool-btn" data-tool="highlight" aria-label="Highlight" data-tip="Mark important text with colour">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15.2 3.6 5.2 5.2-8.5 8.5H6.7v-5.2l8.5-8.5ZM3 21h18v-2.5H3V21Z"/></svg><span>Highlight</span>
+          </button>
+          <button class="tool-btn" data-tool="note" aria-label="Note" data-tip="Add a sticky-note comment">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8l-4 4V4a1 1 0 0 1 1-1Zm3 5v2h10V8H7Zm0 4v2h7v-2H7Z"/></svg><span>Note</span>
+          </button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button class="tool-btn" data-tool="text" aria-label="Text" data-tip="Type anywhere on the page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v3h-2V6h-4v12h2v2H9v-2h2V6H7v1H5V4Z"/></svg><span>Text</span>
+          </button>
+          <button class="tool-btn" data-tool="check" aria-label="Tick" data-tip="Put a ✓ in a box">
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 12.5 9.5 18 20 6"/></svg><span>Tick</span>
+          </button>
+          <button class="tool-btn" data-tool="cross" aria-label="Cross" data-tip="Put an ✗ in a box">
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round"><path d="M6 6 18 18M18 6 6 18"/></svg><span>Cross</span>
+          </button>
+          <button class="tool-btn" data-tool="date" aria-label="Date" data-tip="Add a date (DD/MM/YYYY) from a calendar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm12 8H5v9h14v-9ZM7 12h3v3H7v-3Z"/></svg><span>Date</span>
+          </button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button class="tool-btn" data-tool="sign" aria-label="Sign" data-tip="Draw, type or upload your signature">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-6 5-9 6.5-9 2 0-1 7 1 7 1.5 0 2.5-3 4-3s1 3 2.5 3c.8 0 1.6-.6 2.5-1.5l1.3 1.4C19.6 16.1 18.5 17 17 17c-2 0-2-2.4-2.6-2.4-.7 0-1.6 2.9-4 2.9-3 0-.8-6.4-1-6.4C8.7 11 7 14 4.8 18L3 17Zm0 3h18v1.5H3V20Z"/></svg><span>Sign</span>
+          </button>
+        </div>
+        <div class="ed-right">
+          <button class="icon-btn" id="ed-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.6 0-5 1-6.9 2.6L2 7v9h9l-3.6-3.6A8 8 0 0 1 20.1 16l2.4-.8A10.5 10.5 0 0 0 12.5 8Z"/></svg></button>
+          <div class="ed-more-wrap">
+            <!-- Phones only: zoom and Open live behind this button to save space. -->
+            <button class="icon-btn ed-more-btn" id="ed-more-btn" aria-label="Zoom and more" aria-expanded="false" aria-controls="ed-more"><svg viewBox="0 0 24 24"><path d="M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg></button>
+            <div class="ed-more" id="ed-more">
+              <div class="zoom-group" role="group" aria-label="Zoom">
+                <button class="icon-btn" id="ed-zoom-out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg></button>
+                <button class="zoom-label" id="ed-zoom-label" title="Fit to width">100%</button>
+                <button class="icon-btn" id="ed-zoom-in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+              </div>
+              <label class="btn ghost" title="Open another PDF">
+                <input type="file" id="ed-open" accept="application/pdf,.pdf" hidden>Open
+              </label>
+            </div>
           </div>
-          <div class="tb-group tools" id="ed-tools">
-            <button class="tool-btn active" data-tool="select" title="Select, move and edit (Esc)">
-              <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.4L16 19l-2.4 1.2-3.3-6.6L5 18V3Z"/></svg><span>Select</span>
-            </button>
-            <button class="tool-btn" data-tool="highlight" title="Highlight: select text, or drag a box">
-              <svg viewBox="0 0 24 24"><path d="m15.2 3.6 5.2 5.2-8.5 8.5H6.7v-5.2l8.5-8.5ZM3 21h18v-2.5H3V21Z"/></svg><span>Highlight</span>
-            </button>
-            <button class="tool-btn" data-tool="note" title="Note: click where the comment should go">
-              <svg viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H8l-4 4V4a1 1 0 0 1 1-1Zm3 5v2h10V8H7Zm0 4v2h7v-2H7Z"/></svg><span>Note</span>
-            </button>
-            <button class="tool-btn" data-tool="text" title="Text: click anywhere to type">
-              <svg viewBox="0 0 24 24"><path d="M5 4h14v3h-2V6h-4v12h2v2H9v-2h2V6H7v1H5V4Z"/></svg><span>Text</span>
-            </button>
-            <button class="tool-btn" data-tool="check" title="Tick: tap a box to put ✓ in it">
-              <svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 12.5 9.5 18 20 6"/></svg><span>Tick</span>
-            </button>
-            <button class="tool-btn" data-tool="cross" title="Cross: tap a box to put ✗ in it">
-              <svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round"><path d="M6 6 18 18M18 6 6 18"/></svg><span>Cross</span>
-            </button>
-            <button class="tool-btn" data-tool="date" title="Date: tap where the date goes (DD/MM/YYYY)">
-              <svg viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm12 8H5v9h14v-9ZM7 12h3v3H7v-3Z"/></svg><span>Date</span>
-            </button>
-            <button class="tool-btn" data-tool="sign" title="Add your signature">
-              <svg viewBox="0 0 24 24"><path d="M3 17c3-6 5-9 6.5-9 2 0-1 7 1 7 1.5 0 2.5-3 4-3s1 3 2.5 3c.8 0 1.6-.6 2.5-1.5l1.3 1.4C19.6 16.1 18.5 17 17 17c-2 0-2-2.4-2.6-2.4-.7 0-1.6 2.9-4 2.9-3 0-.8-6.4-1-6.4C8.7 11 7 14 4.8 18L3 17Zm0 3h18v1.5H3V20Z"/></svg><span>Sign</span>
-            </button>
-          </div>
-          <div class="tb-group">
-            <button class="icon-btn" id="ed-zoom-out" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></svg></button>
-            <button class="zoom-label" id="ed-zoom-label" title="Fit to width">100%</button>
-            <button class="icon-btn" id="ed-zoom-in" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
-          </div>
-          <div class="tb-group">
-            <button class="icon-btn" id="ed-undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.6 0-5 1-6.9 2.6L2 7v9h9l-3.6-3.6A8 8 0 0 1 20.1 16l2.4-.8A10.5 10.5 0 0 0 12.5 8Z"/></svg></button>
-            <label class="btn ghost" title="Open another PDF">
-              <input type="file" id="ed-open" accept="application/pdf,.pdf" hidden>Open
-            </label>
-            <button class="btn primary" id="ed-download">
-              <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm14-9h-4V3H9v8H5l7 7 7-7Z"/></svg><span>Download</span>
-            </button>
-          </div>
+          <button class="btn primary" id="ed-download">
+            <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2Zm14-9h-4V3H9v8H5l7 7 7-7Z"/></svg><span>Download</span>
+          </button>
         </div>
         <div class="propbar" id="ed-props">
-          <span class="prop-hint" id="ed-hint">Click a highlight, note, text or signature to select it.</span>
+          <span class="prop-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2v6Zm0-8h-2V7h2v2Z"/></svg><span id="ed-hint">Click a highlight, note, text or signature to select it.</span></span>
           <div class="prop-group" id="ed-colors" hidden aria-label="Colour"></div>
-          <label class="prop-group" id="ed-size-wrap" hidden>Size
-            <select id="ed-size">
-              <option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="14" selected>14</option>
-              <option value="18">18</option><option value="24">24</option><option value="32">32</option><option value="48">48</option>
-            </select>
-          </label>
+          <div class="prop-group" id="ed-size-wrap" hidden>
+            <span>Size</span>
+            <div class="size-seg" id="ed-size" role="group" aria-label="Size">
+              <button type="button" data-size="10" aria-label="Small">S</button><button type="button" data-size="14" aria-label="Medium" class="active">M</button><button type="button" data-size="20" aria-label="Large">L</button>
+            </div>
+          </div>
           <label class="prop-group lock" id="ed-lock-wrap" hidden title="Turns the answers into normal page content so they can't be changed">
             <input type="checkbox" id="ed-lock"> Lock answers on download
           </label>
@@ -250,7 +279,12 @@
             <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 14H7L6 7Zm3-4h6l1 2h4v2H4V5h4l1-2Z"/></svg>Delete
           </button>
         </div>
-        <div class="viewer-body">
+        <div class="ed-tip" id="ed-tip" role="status" hidden>
+          <span class="ed-tip-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 21h6v-1.5H9V21Zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2Z"/></svg></span>
+          <p id="ed-tip-text">This form has no fillable boxes, but you can still fill it in. Click or tap anywhere to type, or use Tick, Cross and Date.</p>
+          <button type="button" class="btn primary small" id="ed-tip-ok">Got it</button>
+        </div>
+        <div class="viewer-body ed-body">
           <div class="pages ed-pages" id="ed-pages" tabindex="0"></div>
         </div>
       </div>
@@ -429,8 +463,8 @@
       <p class="choose-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5Z"/></svg><span id="choose-file"></span></p>
       <div class="choose-grid">
         <button type="button" class="choose-btn" data-go="fill" style="--c:#2563eb">
-          <span class="card-icon"><svg viewBox="0 0 24 24"><path d="M5 4h14v3h-2V6h-4v12h2v2H9v-2h2V6H7v1H5V4Z"/></svg></span>
-          <span><b>Fill in a form</b><small>Type into the form's boxes</small></span>
+          <span class="card-icon"><svg class="stroke-icon" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
+          <span><b>Fill in a form</b><small>Type, tick, cross and add dates</small></span>
         </button>
         <button type="button" class="choose-btn" data-go="sign" style="--c:#db2777">
           <span class="card-icon"><svg viewBox="0 0 24 24"><path d="M3 17c3-6 5-9 6.5-9 2 0-1 7 1 7 1.5 0 2.5-3 4-3s1 3 2.5 3c.8 0 1.6-.6 2.5-1.5l1.3 1.4C19.6 16.1 18.5 17 17 17c-2 0-2-2.4-2.6-2.4-.7 0-1.6 2.9-4 2.9-3 0-.8-6.4-1-6.4C8.7 11 7 14 4.8 18L3 17Zm0 3h18v1.5H3V20Z"/></svg></span>

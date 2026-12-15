@@ -52,6 +52,7 @@ export function init() {
     undo: $('#ed-undo'), hint: $('#ed-hint'), colors: $('#ed-colors'), sizeWrap: $('#ed-size-wrap'),
     size: $('#ed-size'), del: $('#ed-delete'), emptyTitle: $('#ed-empty-title'),
     lockWrap: $('#ed-lock-wrap'), lock: $('#ed-lock'),
+    tip: $('#ed-tip'), filename: $('#ed-filename'), more: $('#ed-more'), moreBtn: $('#ed-more-btn'),
   };
   for (const id of ['#ed-file', '#ed-open']) {
     const input = $(id);
@@ -71,11 +72,25 @@ export function init() {
   el.zoomLabel.addEventListener('click', () => { state.fit = true; applyScale(fitScale()); });
   el.undo.addEventListener('click', undo);
   el.del.addEventListener('click', () => deleteAnn(state.selected));
-  el.size.addEventListener('change', () => {
-    state.textSize = +el.size.value;
+  el.size.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-size]');
+    if (!b) return;
+    state.textSize = +b.dataset.size;
     const a = getAnn(state.selected);
     if (a?.type === 'text' || a?.type === 'mark') { snapshot(); a.size = state.textSize; renderAnns(a.page); }
+    setSizeChoice(state.textSize);
   });
+  $('#ed-tip-ok').addEventListener('click', () => { el.tip.hidden = true; });
+
+  // Phones: zoom and Open sit behind the "⋯" button.
+  const setMore = (open) => { el.more.classList.toggle('open', open); el.moreBtn.setAttribute('aria-expanded', String(open)); };
+  el.moreBtn.addEventListener('click', () => setMore(!el.more.classList.contains('open')));
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.ed-more-wrap')) setMore(false); });
+  $('#ed-open').addEventListener('change', () => setMore(false));
+
+  // Phones: the tool bar scrolls sideways; its right edge fades until you reach the end.
+  el.tools.addEventListener('scroll', updateToolsFade, { passive: true });
+  window.addEventListener('resize', updateToolsFade);
   $('#ed-download').addEventListener('click', download);
 
   el.pagesBox.addEventListener('pointerdown', onPagePointerDown);
@@ -120,7 +135,7 @@ function applyPendingTool() {
   if (t === 'fill') {
     setTool('select');
     if (!formFields.count()) {
-      toast('This form has no fillable fields. Click or tap anywhere to type.', { ms: 6000 });
+      el.tip.hidden = false; // stays until "Got it", unlike a message that disappears
       setTool('text');
     } else {
       state.pages.find((p) => p.formEl.childElementCount)?.formEl.querySelector('input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled])')?.focus({ preventScroll: false });
@@ -140,8 +155,12 @@ export async function openFile(file, { tool } = {}) {
     await buildPages();
     await Promise.all(state.pages.map((p) => formFields.buildLayer(p).catch((e) => console.warn(e))));
     el.lock.checked = false;
+    el.tip.hidden = true;
+    el.filename.textContent = state.name;
+    el.filename.title = state.name;
     el.empty.hidden = true;
     el.editor.hidden = false;
+    requestAnimationFrame(updateToolsFade);
     document.body.classList.add('viewer-open');
     document.title = `${state.name} – SafePDF`;
     state.fit = true;
@@ -307,32 +326,35 @@ function setTool(tool) {
 function updateProps() {
   const a = getAnn(state.selected);
   const t = state.tool;
+  // Phones are tapped, laptops are clicked: say the right word.
+  const Tap = IS_PHONE ? 'Tap' : 'Click';
+  const tapping = IS_PHONE ? 'tapping' : 'clicking';
   let hint = '';
   let colors = null, current = null, onPick = null;
 
   if (t === 'highlight') {
-    hint = matchMedia('(pointer: coarse)').matches
+    hint = IS_PHONE
       ? 'Drag over the text you want to highlight. Switch to Select to scroll.'
       : 'Select text to highlight it, or drag a box over any area.';
     colors = HIGHLIGHT_COLORS; current = state.hlColor; onPick = (c) => { state.hlColor = c; };
   } else if (t === 'note') {
-    hint = 'Click on the page where you want to leave a note.';
+    hint = `${Tap} on the page where you want to leave a note.`;
     colors = NOTE_COLORS; current = state.noteColor; onPick = (c) => { state.noteColor = c; };
   } else if (t === 'text') {
-    hint = 'Click anywhere on the page and start typing.';
+    hint = `${Tap} anywhere on the page to start typing.`;
     colors = TEXT_COLORS; current = state.textColor; onPick = (c) => { state.textColor = c; };
   } else if (MARK_TOOLS.includes(t)) {
-    hint = `Tap each box you want to mark with ${t === 'check' ? '✓' : '✗'}. Switch to Select to move or resize a mark.`;
+    hint = `${Tap} each box you want to mark with ${t === 'check' ? '✓' : '✗'}. Keep ${tapping} to mark more.`;
     colors = TEXT_COLORS; current = state.textColor; onPick = (c) => { state.textColor = c; };
   } else if (t === 'date') {
-    hint = "Tap where the date should go. It starts as today's date; use the calendar button beside it to pick another.";
+    hint = `${Tap} where the date goes. It starts as today; use the calendar button beside it to pick another day.`;
     colors = TEXT_COLORS; current = state.textColor; onPick = (c) => { state.textColor = c; };
   } else if (a) {
     hint = {
-      highlight: 'Highlight selected.',
-      note: 'Note selected. Click it to edit.',
+      highlight: 'Highlight selected. Pick a colour, or delete it.',
+      note: `Note selected. ${Tap} it to edit.`,
       text: a.date ? 'Date selected. Use the calendar button to change it. Drag to move, drag the corner to resize.'
-        : 'Text selected. Double-click (or tap again) to edit. Drag to move, drag the corner to resize.',
+        : `Text selected. ${IS_PHONE ? 'Tap it again' : 'Double-click'} to edit. Drag to move, drag the corner to resize.`,
       mark: 'Mark selected. Drag to move, drag the corner to resize.',
       image: 'Signature selected. Drag to move, drag the corner to resize.',
     }[a.type];
@@ -344,8 +366,10 @@ function updateProps() {
   } else {
     const n = formFields.count();
     hint = n
-      ? `This PDF is a form with ${n} field${n === 1 ? '' : 's'} — click a blue box to fill it in.`
-      : 'Pick a tool above. Click a highlight, note, text or signature to select it.';
+      ? `This PDF is a form with ${n} field${n === 1 ? '' : 's'}. ${Tap} a blue box to fill it in.`
+      : state.anns.length
+        ? `${Tap} anything you added to move, resize or delete it.`
+        : `Pick a tool ${IS_PHONE ? 'below' : 'above'} to start: Text, Tick, Cross, Date, Sign and more.`;
   }
 
   el.hint.textContent = hint;
@@ -369,14 +393,15 @@ function updateProps() {
   el.lockWrap.hidden = !formFields.count();
 }
 
-/** Show a size in the Size menu, adding it if it came from dragging a corner (e.g. 21). */
+/** Light up S, M or L. A size made by dragging a corner (e.g. 21) lights up none of them. */
 function setSizeChoice(size) {
-  const v = String(size);
-  if (![...el.size.options].some((o) => o.value === v)) {
-    const after = [...el.size.options].find((o) => +o.value > size) || null;
-    el.size.insertBefore(new Option(v, v), after);
-  }
-  el.size.value = v;
+  el.size.querySelectorAll('[data-size]').forEach((b) => b.classList.toggle('active', +b.dataset.size === size));
+}
+
+/** Phones: fade the tool bar's right edge while more tools are hidden off-screen. */
+function updateToolsFade() {
+  const t = el.tools;
+  t.classList.toggle('at-end', t.scrollLeft + t.clientWidth >= t.scrollWidth - 4);
 }
 
 /* ===================== Annotation store ===================== */
