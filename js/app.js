@@ -8,6 +8,16 @@ import * as editor from './editor.js';
 
 const views = [...document.querySelectorAll('.view')];
 
+// iPhones and iPads zoom the whole page in when you tap into a box with small text, and PDF
+// text is small on a phone screen, so you lose sight of what you're typing. "maximum-scale=1"
+// stops that auto-zoom; iPhones still allow pinch-zoom, so nothing else changes. Only on
+// Apple devices: Android doesn't auto-zoom, and there this setting would block pinch-zoom.
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (IS_IOS) {
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp && !/maximum-scale/.test(vp.content)) vp.content += ', maximum-scale=1';
+}
+
 function route() {
   const [path, query = ''] = (location.hash.replace(/^#\/?/, '') || 'home').split('?');
   const name = path || 'home';
